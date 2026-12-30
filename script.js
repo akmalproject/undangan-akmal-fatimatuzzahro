@@ -173,45 +173,70 @@ class YoutubeNasyidPlayer {
 
 const nasyidAudio = new YoutubeNasyidPlayer(WEDDING_CONFIG.nasyidYoutubeId);
 
-/* PAGE-BY-PAGE CONTROLLER (8 TAHAP POTRET DINAMIS) */
+/* PAGE-BY-PAGE CONTROLLER (8 TAHAP POTRET DINAMIS + GULIR OTOMATIS PERLAHAN) */
 const STORY_STEPS = [
-  { pageId: "page-salam",    stage: null,       camera: "salam",    label: "Salam Pembuka" },
-  { pageId: "page-mempelai", stage: "ikhwan",   camera: "ikhwan",   label: "Mempelai Pria (Ikhwan)" },
-  { pageId: "page-mempelai", stage: "akhwat",   camera: "akhwat",   label: "Mempelai Wanita (Akhwat)" },
-  { pageId: "page-mempelai", stage: "together", camera: "together", label: "Kedua Mempelai Bersama" },
-  { pageId: "page-acara",    stage: null,       camera: "other",    label: "Waktu & Tempat Acara" },
-  { pageId: "page-rsvp",     stage: null,       camera: "other",    label: "RSVP & Ucapan Doa" },
-  { pageId: "page-hadiah",   stage: null,       camera: "other",    label: "Tanda Kasih" },
-  { pageId: "page-penutup",  stage: null,       camera: "other",    label: "Penutup" }
+  { pageId: "page-salam",    stage: null,       camera: "salam",    label: "Salam Pembuka",            durationMs: 8500 },
+  { pageId: "page-mempelai", stage: "ikhwan",   camera: "ikhwan",   label: "Mempelai Pria (Ikhwan)",   durationMs: 6800 },
+  { pageId: "page-mempelai", stage: "akhwat",   camera: "akhwat",   label: "Mempelai Wanita (Akhwat)", durationMs: 6800 },
+  { pageId: "page-mempelai", stage: "together", camera: "together", label: "Kedua Mempelai Bersama",   durationMs: 7500 },
+  { pageId: "page-acara",    stage: null,       camera: "other",    label: "Waktu & Tempat Acara",     durationMs: 8500 },
+  { pageId: "page-rsvp",     stage: null,       camera: "other",    label: "RSVP & Ucapan Doa",        durationMs: 8500 },
+  { pageId: "page-hadiah",   stage: null,       camera: "other",    label: "Tanda Kasih",              durationMs: 7500 },
+  { pageId: "page-penutup",  stage: null,       camera: "other",    label: "Penutup",                  durationMs: 0 }
 ];
 
 let currentStep = 0;
 let autoPlayTimer = null;
+let isAutoPlaying = false;
 let triggerParticleBurst = () => {};
 
 function stopAutoPlay(silent = false) {
-  if (!autoPlayTimer) return;
-  window.clearInterval(autoPlayTimer);
-  autoPlayTimer = null;
+  if (autoPlayTimer) {
+    window.clearTimeout(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+  if (!isAutoPlaying) return;
+  isAutoPlaying = false;
   const btn = document.getElementById("btnAutoPlay");
   if (btn) { btn.classList.remove("is-active"); btn.setAttribute("aria-pressed", "false"); }
   if (!silent) showToast("Mode putar otomatis dijeda");
 }
 
-function toggleAutoPlay() {
-  const btn = document.getElementById("btnAutoPlay");
-  if (autoPlayTimer) { stopAutoPlay(); return; }
+function scheduleNextAutoStep() {
+  if (!isAutoPlaying) return;
+  if (autoPlayTimer) window.clearTimeout(autoPlayTimer);
+  const stepCfg = STORY_STEPS[currentStep];
+  if (!stepCfg || currentStep >= STORY_STEPS.length - 1 || !stepCfg.durationMs) {
+    stopAutoPlay(true);
+    return;
+  }
+  autoPlayTimer = window.setTimeout(() => {
+    if (!isAutoPlaying) return;
+    if (currentStep < STORY_STEPS.length - 1) {
+      goToStep(currentStep + 1, true);
+      scheduleNextAutoStep();
+    } else {
+      stopAutoPlay(true);
+    }
+  }, stepCfg.durationMs);
+}
+
+function startAutoPlay(silent = false) {
   if (currentStep >= STORY_STEPS.length - 1) goToStep(0, true);
+  isAutoPlaying = true;
+  const btn = document.getElementById("btnAutoPlay");
   if (btn) { btn.classList.add("is-active"); btn.setAttribute("aria-pressed", "true"); }
-  showToast("Mode putar otomatis aktif");
-  autoPlayTimer = window.setInterval(() => {
-    if (currentStep < STORY_STEPS.length - 1) goToStep(currentStep + 1, true);
-    else { stopAutoPlay(true); showToast("Seluruh halaman telah ditampilkan"); }
-  }, 4800);
+  if (!silent) showToast("Mode gulir otomatis perlahan aktif");
+  scheduleNextAutoStep();
+}
+
+function toggleAutoPlay() {
+  if (isAutoPlaying) stopAutoPlay(false);
+  else startAutoPlay(false);
 }
 
 function goToStep(index, fromAuto = false) {
-  if (!fromAuto && autoPlayTimer) stopAutoPlay(true);
+  if (!fromAuto && isAutoPlaying) stopAutoPlay(true);
   const clamped = Math.max(0, Math.min(STORY_STEPS.length - 1, index));
   const changed = clamped !== currentStep;
   const nextStep = STORY_STEPS[clamped];
@@ -293,6 +318,14 @@ function initDeckNavigation() {
       goToStep(dx < 0 ? currentStep + 1 : currentStep - 1);
     }
   }, { passive: true });
+
+  // Jeda otomatis jika tamu sedang mengisi form RSVP atau membuka modal kalender
+  document.addEventListener("focusin", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if ((tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") && isAutoPlaying) {
+      stopAutoPlay(true);
+    }
+  });
 
   goToStep(0);
 }
@@ -376,8 +409,11 @@ function initCoverAndAudio() {
     triggerParticleBurst();
     cover.classList.add("is-opening");
     document.body.classList.add("invitation-ready");
-    // Sembunyikan layer gerbang bersih tepat setelah pintu & awan selesai membelah (~1.55s)
-    window.setTimeout(() => cover.classList.add("is-opened"), 1550);
+    // Sembunyikan layer gerbang bersih tepat setelah pintu selesai terbuka (~1.55s) lalu mulai gulir otomatis perlahan
+    window.setTimeout(() => {
+      cover.classList.add("is-opened");
+      startAutoPlay(true);
+    }, 1550);
   };
 
   btnOpen.addEventListener("click", openGate);
