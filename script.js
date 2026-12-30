@@ -285,7 +285,17 @@ function goToStep(index, fromAuto = false) {
   });
 
   const mempelaiPage = document.getElementById("page-mempelai");
-  if (nextStep.stage && mempelaiPage) mempelaiPage.setAttribute("data-stage", nextStep.stage);
+  if (nextStep.stage && mempelaiPage) {
+    mempelaiPage.setAttribute("data-stage", nextStep.stage);
+    mempelaiPage.querySelectorAll(".mempelai-stage-panel").forEach((panel) => {
+      panel.classList.remove("is-3d-zooming");
+    });
+    const activePanel = mempelaiPage.querySelector(`.stage-${nextStep.stage}`);
+    if (activePanel) {
+      void activePanel.offsetWidth;
+      activePanel.classList.add("is-3d-zooming");
+    }
+  }
 
   // Update arah kamera pelaminan di setiap halaman
   document.body.setAttribute("data-camera", nextStep.camera);

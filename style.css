@@ -943,7 +943,7 @@ body.invitation-ready .app-shell {
 .verse-ref { font-size: clamp(0.62rem, 2.2vw, 0.69rem); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-300); }
 
 /* =========================================================================
-   7. HALAMAN 2: MEMPELAI — 3 TAHAP ZOOM POTRET (IKHWAN -> AKHWAT -> BERSAMA)
+   7. HALAMAN 2: MEMPELAI — 3 TAHAP ZOOM 3D ELEGAN (IKHWAN -> AKHWAT -> BERSAMA)
    ========================================================================= */
 .mempelai-cinema {
   width: 100%;
@@ -952,18 +952,23 @@ body.invitation-ready .app-shell {
   display: flex;
   flex-direction: column;
   align-items: center;
+  perspective: 1400px;
 }
 
 .mempelai-stepper {
+  position: relative;
+  z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 3px;
   margin-bottom: clamp(8px, 1.5dvh, 12px);
   border-radius: var(--radius-pill);
-  background: rgba(6, 15, 32, 0.84);
-  border: 1px solid rgba(212, 175, 55, 0.36);
-  backdrop-filter: blur(8px);
+  background: var(--glass-prism-sheen), var(--glass-bg-deep);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-bevel), 0 8px 20px rgba(2, 6, 16, 0.4);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   max-width: 100%;
 }
 
@@ -981,9 +986,9 @@ body.invitation-ready .app-shell {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 .mempelai-step-btn.is-current {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.32), rgba(212, 175, 55, 0.14));
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(212, 175, 55, 0.14));
   color: var(--gold-100);
-  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.48);
+  box-shadow: inset 0 0 0 1px rgba(229, 196, 112, 0.55);
 }
 
 .mempelai-stages-wrap {
@@ -991,6 +996,9 @@ body.invitation-ready .app-shell {
   width: 100%;
   display: grid;
   place-items: center;
+  perspective: 1300px;
+  perspective-origin: 50% 44%;
+  transform-style: preserve-3d;
 }
 
 .mempelai-stage-panel {
@@ -1003,21 +1011,95 @@ body.invitation-ready .app-shell {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
   will-change: transform, opacity;
-  transition: opacity 0.65s var(--ease-cinematic), transform 0.9s var(--ease-cinematic), visibility 0.65s ease;
+  transition:
+    opacity 0.72s var(--ease-glide),
+    transform 1.05s var(--ease-glide),
+    visibility 0s linear 0.74s;
 }
 
-.stage-ikhwan { transform: scale(0.78) translateX(-28px); }
-.stage-akhwat { transform: scale(0.78) translateX(28px); }
-.stage-together { transform: scale(1.16); }
+/* Pose 3D mendalam sebelum masuk layar */
+.stage-ikhwan {
+  transform: translate3d(-44px, 14px, -260px) rotateY(24deg) rotateX(6deg) scale(0.76);
+}
+.stage-akhwat {
+  transform: translate3d(44px, 14px, -260px) rotateY(-24deg) rotateX(6deg) scale(0.76);
+}
+.stage-together {
+  transform: translate3d(0, 10px, 130px) rotateX(-5deg) scale(1.12);
+}
 
-#page-mempelai.is-active[data-stage="ikhwan"] .stage-ikhwan { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1) translateX(0); }
-#page-mempelai.is-active[data-stage="akhwat"] .stage-ikhwan { transform: scale(1.12) translateX(-48px); }
-#page-mempelai.is-active[data-stage="akhwat"] .stage-akhwat { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1) translateX(0); }
-#page-mempelai.is-active[data-stage="together"] .stage-akhwat { transform: scale(0.86) translateX(34px); }
-#page-mempelai.is-active[data-stage="together"] .stage-together { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1); }
+/* Pose 3D keluar sinematik saat kamera beralih ke tahap berikutnya */
+#page-mempelai.is-active[data-stage="ikhwan"] .stage-ikhwan {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
+  transition:
+    opacity 0.78s var(--ease-glide) 0.05s,
+    transform 1.15s var(--ease-glide) 0.02s,
+    visibility 0s linear 0s;
+}
+#page-mempelai.is-active[data-stage="akhwat"] .stage-ikhwan {
+  transform: translate3d(-66px, -6px, 110px) rotateY(-22deg) rotateX(2deg) scale(1.06);
+}
 
-/* Koreografi Solo Potret Glass Prism */
+#page-mempelai.is-active[data-stage="akhwat"] .stage-akhwat {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
+  transition:
+    opacity 0.78s var(--ease-glide) 0.05s,
+    transform 1.15s var(--ease-glide) 0.02s,
+    visibility 0s linear 0s;
+}
+#page-mempelai.is-active[data-stage="together"] .stage-akhwat {
+  transform: translate3d(56px, 6px, -160px) rotateY(22deg) scale(0.84);
+}
+
+#page-mempelai.is-active[data-stage="together"] .stage-together {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  transition:
+    opacity 0.82s var(--ease-glide) 0.08s,
+    transform 1.15s var(--ease-glide) 0.04s,
+    visibility 0s linear 0s;
+}
+
+/* Animasi Re-Trigger 3D Dolly-Zoom Elegan Saat Setiap Tahap Mempelai Muncul */
+#page-mempelai.is-active[data-stage="ikhwan"] .stage-ikhwan.is-3d-zooming {
+  animation: stage3dIkhwanDolly 1.2s var(--ease-glide) both;
+}
+#page-mempelai.is-active[data-stage="akhwat"] .stage-akhwat.is-3d-zooming {
+  animation: stage3dAkhwatDolly 1.2s var(--ease-glide) both;
+}
+#page-mempelai.is-active[data-stage="together"] .stage-together.is-3d-zooming {
+  animation: stage3dTogetherReveal 1.22s var(--ease-glide) both;
+}
+
+@keyframes stage3dIkhwanDolly {
+  0%   { opacity: 0; transform: translate3d(-46px, 16px, -280px) rotateY(25deg) rotateX(7deg) scale(0.74); }
+  62%  { opacity: 1; transform: translate3d(3px, -2px, 14px) rotateY(-2.4deg) rotateX(-1deg) scale(1.015); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1); }
+}
+
+@keyframes stage3dAkhwatDolly {
+  0%   { opacity: 0; transform: translate3d(46px, 16px, -280px) rotateY(-25deg) rotateX(7deg) scale(0.74); }
+  62%  { opacity: 1; transform: translate3d(-3px, -2px, 14px) rotateY(2.4deg) rotateX(-1deg) scale(1.015); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1); }
+}
+
+@keyframes stage3dTogetherReveal {
+  0%   { opacity: 0; transform: translate3d(0, 10px, 130px) rotateX(-5deg) scale(1.1); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0deg) scale(1); }
+}
+
+/* Koreografi Solo Potret Glass Prism 3D */
 .solo-spotlight-card {
   position: relative;
   overflow: hidden;
@@ -1030,20 +1112,22 @@ body.invitation-ready .app-shell {
   background: var(--glass-prism-sheen), var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: 24px;
-  box-shadow: var(--glass-bevel), 0 22px 54px rgba(2, 6, 16, 0.64), 0 2px 20px rgba(178, 214, 255, 0.08);
+  box-shadow: var(--glass-bevel), 0 24px 56px rgba(2, 6, 16, 0.66), 0 2px 22px rgba(178, 214, 255, 0.08);
   backdrop-filter: blur(18px) saturate(145%);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
+  transform-style: preserve-3d;
+  perspective: 950px;
 }
 
-.solo-info { width: 100%; }
-.solo-info > * { opacity: 0; transform: translateY(12px); transition: opacity 0.55s var(--ease-cinematic), transform 0.65s var(--ease-cinematic); }
+.solo-info { width: 100%; transform: translateZ(12px); }
+.solo-info > * { opacity: 0; transform: translate3d(0, 14px, -24px); transition: opacity 0.62s var(--ease-glide), transform 0.78s var(--ease-glide); }
 #page-mempelai.is-active[data-stage="ikhwan"] .stage-ikhwan .solo-info > *,
-#page-mempelai.is-active[data-stage="akhwat"] .stage-akhwat .solo-info > * { opacity: 1; transform: translateY(0); }
-.solo-info > *:nth-child(1) { transition-delay: 0.12s; }
-.solo-info > *:nth-child(2) { transition-delay: 0.2s; }
-.solo-info > *:nth-child(3) { transition-delay: 0.28s; }
-.solo-info > *:nth-child(4) { transition-delay: 0.36s; }
-.solo-info > *:nth-child(5) { transition-delay: 0.44s; }
+#page-mempelai.is-active[data-stage="akhwat"] .stage-akhwat .solo-info > * { opacity: 1; transform: translate3d(0, 0, 0); }
+.solo-info > *:nth-child(1) { transition-delay: 0.16s; }
+.solo-info > *:nth-child(2) { transition-delay: 0.24s; }
+.solo-info > *:nth-child(3) { transition-delay: 0.32s; }
+.solo-info > *:nth-child(4) { transition-delay: 0.40s; }
+.solo-info > *:nth-child(5) { transition-delay: 0.48s; }
 
 .profile-role { display: inline-block; font-size: clamp(0.58rem, 2.2vw, 0.66rem); text-transform: uppercase; letter-spacing: 0.2em; color: var(--gold-300); padding: 3px 11px; border-radius: var(--radius-pill); border: 1px solid rgba(212, 175, 55, 0.34); background: rgba(212, 175, 55, 0.08); margin-bottom: 5px; }
 .profile-name {
@@ -1061,7 +1145,7 @@ body.invitation-ready .app-shell {
 .profile-lineage strong { color: var(--ivory); font-weight: 500; }
 .profile-quote { font-family: var(--font-serif); font-style: italic; font-size: clamp(0.7rem, 2.6vw, 0.77rem); color: var(--gold-200); opacity: 0.9; line-height: 1.45; margin-bottom: clamp(8px, 1.5dvh, 12px); }
 
-/* Bingkai Arch / Kubah Emas (Proporsional Dinamis 3:4 di Semua Tinggi Layar HP) */
+/* Bingkai Arch / Kubah Emas 3D (Berlapis + Kilau Prisma + Ken Burns Parallax Zoom) */
 .arch-portrait-frame {
   position: relative;
   width: clamp(118px, 23dvh, 194px);
@@ -1070,10 +1154,28 @@ body.invitation-ready .app-shell {
   max-height: 31dvh;
   flex-shrink: 0;
   border-radius: 112px 112px 16px 16px;
-  border: 1.5px solid var(--gold-line-strong);
-  background: radial-gradient(ellipse 75% 58% at 50% 35%, rgba(212, 175, 55, 0.14) 0%, rgba(16, 33, 64, 0.92) 65%, rgba(7, 16, 33, 0.98) 100%);
+  border: 1.6px solid rgba(243, 218, 152, 0.72);
+  background: radial-gradient(ellipse 75% 58% at 50% 35%, rgba(212, 175, 55, 0.18) 0%, rgba(16, 33, 64, 0.94) 65%, rgba(7, 16, 33, 0.98) 100%);
   overflow: hidden;
-  box-shadow: 0 16px 38px rgba(2, 6, 16, 0.68);
+  transform-style: preserve-3d;
+  box-shadow:
+    0 24px 46px -8px rgba(2, 6, 16, 0.86),
+    0 0 0 1px rgba(255, 250, 232, 0.22),
+    0 0 34px rgba(212, 175, 55, 0.18),
+    inset 0 1px 0 rgba(255, 252, 240, 0.42);
+}
+
+/* Kilau kaca prisma diagonal melintasi kubah potret saat zoom 3D mendarat */
+.arch-portrait-frame::before {
+  content: "";
+  position: absolute;
+  inset: -15% -90%;
+  z-index: 5;
+  width: 56%;
+  background: linear-gradient(112deg, transparent 10%, rgba(255, 252, 238, 0.28) 46%, rgba(188, 228, 255, 0.22) 55%, transparent 88%);
+  transform: skewX(-18deg) translateX(-160%);
+  pointer-events: none;
+  opacity: 0;
 }
 
 .arch-portrait-frame::after {
@@ -1082,19 +1184,78 @@ body.invitation-ready .app-shell {
   inset: 5px;
   z-index: 3;
   border-radius: 106px 106px 12px 12px;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  box-shadow: inset 0 0 20px rgba(5, 12, 26, 0.38);
+  border: 1px solid rgba(229, 196, 112, 0.56);
+  box-shadow: inset 0 0 24px rgba(5, 12, 26, 0.45), inset 0 1px 0 rgba(255, 252, 238, 0.26);
   pointer-events: none;
 }
 
-.arch-crown { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); z-index: 4; width: 64%; max-width: 84px; opacity: 0.68; pointer-events: none; }
-.character-img { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: none; }
+.arch-crown { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); z-index: 4; width: 64%; max-width: 84px; opacity: 0.78; pointer-events: none; }
+.character-img {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: none;
+  transform: scale(1.16) translateY(6px);
+  transition: transform 1.45s var(--ease-glide);
+}
 .character-img.is-loaded { display: block; }
 .character-svg-fallback { position: relative; z-index: 2; width: 100%; height: 100%; padding-top: 8px; }
 .character-svg-fallback.is-hidden { display: none; }
 
-/* Tahap 2C: Kedua Mempelai Berbarengan di Tengah Pelaminan Asli */
-.together-showcase { width: 100%; padding: 0 2px; }
+/* Animasi 3D Zoom-In Berlapis pada Bingkai Kubah + Potret di Dalamnya */
+#page-mempelai.is-active[data-stage="ikhwan"] .stage-ikhwan .arch-portrait-frame {
+  animation:
+    arch3dZoomInLeft 1.25s var(--ease-glide) both,
+    arch3dRoyalFloat 6.2s ease-in-out 1.3s infinite alternate;
+}
+#page-mempelai.is-active[data-stage="akhwat"] .stage-akhwat .arch-portrait-frame {
+  animation:
+    arch3dZoomInRight 1.25s var(--ease-glide) both,
+    arch3dRoyalFloat 6.2s ease-in-out 1.3s infinite alternate;
+}
+
+#page-mempelai.is-active[data-stage="ikhwan"] .stage-ikhwan .arch-portrait-frame::before,
+#page-mempelai.is-active[data-stage="akhwat"] .stage-akhwat .arch-portrait-frame::before,
+#page-mempelai.is-active[data-stage="together"] .stage-together .arch-portrait-frame::before {
+  animation: archPrismGlint 1.4s var(--ease-glide) 0.42s 1 both;
+}
+
+#page-mempelai.is-active[data-stage="ikhwan"] .stage-ikhwan .character-img,
+#page-mempelai.is-active[data-stage="akhwat"] .stage-akhwat .character-img,
+#page-mempelai.is-active[data-stage="together"] .stage-together .character-img {
+  transform: scale(1.01) translateY(0);
+}
+
+@keyframes arch3dZoomInLeft {
+  0%   { opacity: 0; transform: perspective(900px) translate3d(-22px, 24px, -140px) rotateY(22deg) rotateX(12deg) scale(0.76); }
+  65%  { opacity: 1; transform: perspective(900px) translate3d(2px, -3px, 24px) rotateY(-3.5deg) rotateX(-1.5deg) scale(1.03); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1); }
+}
+
+@keyframes arch3dZoomInRight {
+  0%   { opacity: 0; transform: perspective(900px) translate3d(22px, 24px, -140px) rotateY(-22deg) rotateX(12deg) scale(0.76); }
+  65%  { opacity: 1; transform: perspective(900px) translate3d(-2px, -3px, 24px) rotateY(3.5deg) rotateX(-1.5deg) scale(1.03); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1); }
+}
+
+@keyframes arch3dRoyalFloat {
+  0%   { transform: perspective(900px) translate3d(0, 0, 0) rotateY(-3.2deg) rotateX(1.6deg); }
+  50%  { transform: perspective(900px) translate3d(0, -5px, 12px) rotateY(0deg) rotateX(-1.2deg); }
+  100% { transform: perspective(900px) translate3d(0, -2px, 4px) rotateY(3.2deg) rotateX(1.4deg); }
+}
+
+@keyframes archPrismGlint {
+  0%   { opacity: 0; transform: skewX(-18deg) translateX(-120%); }
+  25%  { opacity: 1; }
+  100% { opacity: 0; transform: skewX(-18deg) translateX(360%); }
+}
+
+/* Tahap 2C: Kedua Mempelai Berbarengan di Tengah Pelaminan Asli (3D Grand Showcase) */
+.together-showcase { width: 100%; padding: 0 2px; perspective: 1100px; transform-style: preserve-3d; }
 .together-heading { margin-bottom: clamp(8px, 1.5dvh, 12px); }
 .together-title {
   font-family: var(--font-display);
@@ -1118,15 +1279,38 @@ body.invitation-ready .app-shell {
   gap: clamp(4px, 1.8vw, 8px);
   width: 100%;
   margin: 0 auto clamp(8px, 1.6dvh, 12px);
+  perspective: 1000px;
+  transform-style: preserve-3d;
 }
 
-.together-member { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; }
-.stage-together .together-member--left { opacity: 0; transform: translateX(-26px) scale(0.92); transition: opacity 0.8s var(--ease-cinematic) 0.16s, transform 0.95s var(--ease-cinematic) 0.16s; }
-.stage-together .together-member--right { opacity: 0; transform: translateX(26px) scale(0.92); transition: opacity 0.8s var(--ease-cinematic) 0.16s, transform 0.95s var(--ease-cinematic) 0.16s; }
-.stage-together .together-amp-badge { opacity: 0; transform: scale(0.45) rotate(-18deg); transition: opacity 0.7s var(--ease-cinematic) 0.32s, transform 0.85s var(--ease-cinematic) 0.32s; }
-#page-mempelai.is-active[data-stage="together"] .together-member--left,
-#page-mempelai.is-active[data-stage="together"] .together-member--right { opacity: 1; transform: translateX(0) scale(1); }
-#page-mempelai.is-active[data-stage="together"] .together-amp-badge { opacity: 1; transform: scale(1) rotate(0deg); }
+.together-member { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; transform-style: preserve-3d; }
+.stage-together .together-member--left {
+  opacity: 0;
+  transform: translate3d(-44px, 14px, -160px) rotateY(28deg) scale(0.84);
+  transition: opacity 0.85s var(--ease-glide) 0.14s, transform 1.15s var(--ease-glide) 0.14s;
+}
+.stage-together .together-member--right {
+  opacity: 0;
+  transform: translate3d(44px, 14px, -160px) rotateY(-28deg) scale(0.84);
+  transition: opacity 0.85s var(--ease-glide) 0.14s, transform 1.15s var(--ease-glide) 0.14s;
+}
+.stage-together .together-amp-badge {
+  opacity: 0;
+  transform: translateZ(-80px) scale(0.4) rotateY(180deg);
+  transition: opacity 0.75s var(--ease-glide) 0.32s, transform 1s var(--ease-glide) 0.32s;
+}
+#page-mempelai.is-active[data-stage="together"] .together-member--left {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotateY(5deg) scale(1);
+}
+#page-mempelai.is-active[data-stage="together"] .together-member--right {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotateY(-5deg) scale(1);
+}
+#page-mempelai.is-active[data-stage="together"] .together-amp-badge {
+  opacity: 1;
+  transform: translateZ(18px) scale(1) rotateY(0deg);
+}
 
 .arch-portrait-frame--room {
   width: min(100%, clamp(102px, 32vw, 154px));
@@ -1305,7 +1489,6 @@ textarea.form-control { min-height: 52px; resize: vertical; }
 }
 
 @media (hover: none) {
-  .tilt-card { transform: none !important; }
   .form-control { font-size: 16px; }
 }
 
