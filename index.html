@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#060f22" />
+  <meta name="description" content="Undangan Pernikahan Digital Islami — Muhammad Akmal & Fatimatuzzahro'" />
+  <title>Undangan Pernikahan — Muhammad Akmal &amp; Fatimatuzzahro&rsquo;</title>
+
+  <!-- Google Fonts: Cinzel, Playfair Display, Poppins, Montserrat, Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body data-camera="salam">
+
+  <!-- Latar Sayap Ambient untuk Desktop -->
+  <div class="desktop-ambient-wings" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       PORTRAIT VIEWPORT UTAMA (DESAIN POTRET DINAMIS 9:16)
+       ========================================================================= -->
+  <div class="portrait-viewport">
+
+    <!-- HIASAN PELAMINAN ASLI (FOTO REFERENSI) — HADIR DI SETIAP HALAMAN SETELAH COVER SAMPAI PENUTUP -->
+    <div class="pelaminan-stage-bg" aria-hidden="true">
+      <img src="pelaminan.jpg" alt="" class="pelaminan-photo" />
+      <div class="pelaminan-tint"></div>
+    </div>
+
+    <!-- Kanvas Partikel Debu Emas Dinamis -->
+    <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+    <!-- =======================================================================
+         HALAMAN COVER: GERBANG PINTU ISLAMI POLOS ELEGAN (TANPA GARIS TENGAH & TANPA AWAN)
+         ======================================================================= -->
+    <div id="coverOverlay" class="cover-overlay" role="dialog" aria-modal="true" aria-label="Gerbang Undangan Pernikahan">
+      <!-- Cahaya Keemasan Hangat dari Celah Gerbang Saat Terbuka -->
+      <div class="gate-light-reveal" aria-hidden="true"></div>
+
+      <!-- Sepasang Pintu Gerbang 3D Polos Dark Navy (Tanpa Garis di Belakang Teks) -->
+      <div class="gate-stage" aria-hidden="true">
+        <!-- Pintu Gerbang Kiri -->
+        <div class="gate-door gate-door--left">
+          <svg class="gate-svg" viewBox="0 0 240 840" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gateGoldL" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f7e6b5"/>
+                <stop offset="50%" stop-color="#d4af37"/>
+                <stop offset="100%" stop-color="#8c6918"/>
+              </linearGradient>
+              <linearGradient id="gateFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b1c3b"/>
+                <stop offset="50%" stop-color="#071329"/>
+                <stop offset="100%" stop-color="#050d1d"/>
+              </linearGradient>
+            </defs>
+            <!-- Permukaan Pintu Polos Halus Tanpa Garis Tengah -->
+            <rect x="0" y="0" width="240" height="840" fill="url(#gateFill)"/>
+            <!-- Bingkai Lengkungan Kubah Emas Hanya di Tepi Luar -->
+            <path d="M22 818 V248 C22 124 124 64 240 24" fill="none" stroke="url(#gateGoldL)" stroke-width="1.8" opacity="0.82"/>
+            <path d="M32 808 V254 C32 140 128 82 240 42" fill="none" stroke="#e5c470" stroke-width="0.75" opacity="0.36"/>
+          </svg>
+        </div>
+
+        <!-- Pintu Gerbang Kanan -->
+        <div class="gate-door gate-door--right">
+          <svg class="gate-svg" viewBox="0 0 240 840" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gateGoldR" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f7e6b5"/>
+                <stop offset="50%" stop-color="#d4af37"/>
+                <stop offset="100%" stop-color="#8c6918"/>
+              </linearGradient>
+              <linearGradient id="gateFillR" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b1c3b"/>
+                <stop offset="50%" stop-color="#071329"/>
+                <stop offset="100%" stop-color="#050d1d"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="240" height="840" fill="url(#gateFillR)"/>
+            <path d="M218 818 V248 C218 124 116 64 0 24" fill="none" stroke="url(#gateGoldR)" stroke-width="1.8" opacity="0.82"/>
+            <path d="M208 808 V254 C208 140 112 82 0 42" fill="none" stroke="#e5c470" stroke-width="0.75" opacity="0.36"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Konten Tulisan Cover Polos & Sangat Jelas Terbaca -->
+      <div class="cover-content">
+        <p class="cover-bismillah" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+
+        <div class="gate-monogram" aria-label="Monogram A dan F">
+          <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fcf2cf"/>
+                <stop offset="50%" stop-color="#d4af37"/>
+                <stop offset="100%" stop-color="#8f6b18"/>
+              </linearGradient>
+            </defs>
+            <!-- Kelopak Ornamen Islami Halus di Luar Lingkaran (Jauh dari Teks) -->
+            <path d="M70 8 C77 20 84 22 96 18 C92 30 96 36 108 38 C100 48 102 56 112 62 C102 68 102 72 112 78 C102 84 100 92 108 102 C96 104 92 110 96 122 C84 118 77 120 70 132 C63 120 56 118 44 122 C48 110 44 104 32 102 C40 92 38 84 28 78 C38 72 38 68 28 62 C38 56 40 48 32 38 C44 36 48 30 44 18 C56 22 63 20 70 8 Z" stroke="url(#crestGold)" stroke-width="0.9" opacity="0.52"/>
+            <!-- Lingkaran Medali Emas Ganda dengan Ruang Dalam Bersih & Luas -->
+            <circle cx="70" cy="70" r="48" fill="#071329" stroke="url(#crestGold)" stroke-width="1.4"/>
+            <circle cx="70" cy="70" r="43" fill="none" stroke="#e5c470" stroke-width="0.65" opacity="0.55" stroke-dasharray="2.5 2.5"/>
+            <!-- Aksen Berlian Kecil di 4 Penjuru Luar -->
+            <polygon points="70,13 73,17 70,21 67,17" fill="#f3dfa6"/>
+            <polygon points="70,119 73,123 70,127 67,123" fill="#f3dfa6"/>
+            <polygon points="13,70 17,67 21,70 17,73" fill="#d4af37" opacity="0.8"/>
+            <polygon points="119,70 123,67 127,70 123,73" fill="#d4af37" opacity="0.8"/>
+          </svg>
+          <span class="gate-monogram-text" data-bind="monogram">A &amp; F</span>
+        </div>
+
+        <p class="cover-kicker">Undangan Pernikahan</p>
+        <h1 class="cover-couple" data-bind="coupleShort">Muhammad Akmal &amp; Fatimatuzzahro'</h1>
+        <p class="cover-date-sub" data-bind="eventDateShort">Ahad, 21 Juli 2024</p>
+
+        <div class="cover-divider" aria-hidden="true"><span></span></div>
+
+        <div class="guest-box">
+          <p class="guest-label">Kepada Yth. Bapak / Ibu / Saudara / i</p>
+          <p id="coverGuestName" class="guest-name">Tamu Undangan</p>
+        </div>
+
+        <button id="btnOpenInvitation" class="btn-open" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16v12H4z"/>
+            <path d="m4 7 8 6 8-6"/>
+          </svg>
+          <span>Buka Undangan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         APP SHELL 3-BARIS: TOP BAR | DECK HALAMAN POTRET | BOTTOM BAR
+         ======================================================================= -->
+    <div class="app-shell">
+      <header class="app-topbar">
+        <div class="top-progress-track">
+          <div id="topProgressFill" class="top-progress-fill"></div>
+        </div>
+        <div class="topbar-inner">
+          <button id="btnAutoPlay" class="auto-play-btn" type="button" aria-pressed="false" title="Putar halaman secara otomatis">
+            <span class="auto-play-dot" aria-hidden="true"></span>
+            <span>Auto</span>
+          </button>
+          <div id="topStepPill" class="top-step-pill" aria-live="polite">1 / 8 &bull; Salam Pembuka</div>
+          <button id="audioToggle" class="audio-fab is-playing" type="button" aria-label="Matikan atau nyalakan nasyid" title="Nasyid Latar">
+            <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <svg class="icon-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="pagesDeck" class="pages-deck">
+
+        <!-- HALAMAN 1 (STEP 0): SALAM & AYAT PEMBUKA -->
+        <section id="page-salam" class="page-slide is-active" aria-label="Salam dan Ayat Pembuka">
+          <div class="page-inner">
+            <article class="luxury-card salam-card">
+              <svg class="corner-ornament corner-tl" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 18C10 18 18 10 18 2" stroke="#d4af37" stroke-width="1.2"/></svg>
+              <svg class="corner-ornament corner-tr" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 18C10 18 18 10 18 2" stroke="#d4af37" stroke-width="1.2"/></svg>
+              <svg class="corner-ornament corner-bl" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 18C10 18 18 10 18 2" stroke="#d4af37" stroke-width="1.2"/></svg>
+              <svg class="corner-ornament corner-br" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 18C10 18 18 10 18 2" stroke="#d4af37" stroke-width="1.2"/></svg>
+
+              <div class="hero-mini-header anim-stagger">
+                <p class="hero-monogram" data-bind="monogram">A &amp; F</p>
+                <h2 class="hero-names" data-bind="coupleShort">Muhammad Akmal &amp; Fatimatuzzahro'</h2>
+                <span class="hero-date-pill" data-bind="eventDateShort">Ahad, 21 Juli 2024</span>
+              </div>
+
+              <p class="bismillah-arabic anim-stagger" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+              <h3 class="salam-heading anim-stagger">Assalamu&rsquo;alaikum Warahmatullahi Wabarakatuh</h3>
+              <p class="salam-intro anim-stagger">
+                Dengan memohon rahmat dan ridha Allah Subhanahu wa Ta&rsquo;ala, kami mengundang
+                Bapak/Ibu/Saudara/i untuk menghadiri pernikahan putra-putri kami.
+              </p>
+
+              <div class="verse-box anim-stagger">
+                <p class="verse-arabic" lang="ar">
+                  وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ
+                </p>
+                <p class="verse-translation">
+                  &ldquo;Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu
+                  dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu
+                  rasa kasih dan sayang.&rdquo;
+                </p>
+                <p class="verse-ref">QS. Ar-Rum : 21</p>
+              </div>
+
+              <div class="page-next-cta anim-stagger">
+                <button type="button" class="btn btn-gold" data-go-step="1">
+                  <span>Lihat Profil Mempelai</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- HALAMAN 2 (STEP 1, 2, 3): MEMPELAI — ZOOM IKHWAN -> ZOOM AKHWAT -> BERSAMA DI PELAMINAN -->
+        <section id="page-mempelai" class="page-slide" data-stage="ikhwan" aria-label="Profil Mempelai">
+          <div class="mempelai-cinema">
+            <div class="mempelai-stepper" role="tablist" aria-label="Tahap tampilan mempelai">
+              <button type="button" class="mempelai-step-btn is-current" data-mempelai-step="1" role="tab">1. Ikhwan</button>
+              <button type="button" class="mempelai-step-btn" data-mempelai-step="2" role="tab">2. Akhwat</button>
+              <button type="button" class="mempelai-step-btn" data-mempelai-step="3" role="tab">3. Bersama</button>
+            </div>
+
+            <div class="mempelai-stages-wrap">
+              <!-- TAHAP 2A: ZOOM KE IKHWAN -->
+              <div class="mempelai-stage-panel stage-ikhwan">
+                <article class="solo-spotlight-card">
+                  <div class="arch-portrait-frame arch-float tilt-card">
+                    <svg class="arch-crown" viewBox="0 0 120 32" fill="none" aria-hidden="true">
+                      <path d="M10 28 C35 28 48 10 60 4 C72 10 85 28 110 28" stroke="#d4af37" stroke-width="1.1"/>
+                      <circle cx="60" cy="15" r="3" fill="#e5c678"/>
+                    </svg>
+                    <img src="ikhwan.png" alt="Mempelai Ikhwan" class="character-img" data-fallback-id="svgFallbackIkhwanSolo" />
+                    <svg id="svgFallbackIkhwanSolo" class="character-svg-fallback" viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M74 96 L146 96 L154 320 L66 320 Z" fill="#f6f7fa"/>
+                      <path d="M93 92 L58 104 L36 184 L64 268 L95 268 L101 182 Z" fill="#1b1d22"/>
+                      <path d="M127 92 L162 104 L178 212 L155 268 L125 268 L119 182 Z" fill="#1b1d22"/>
+                      <ellipse cx="110" cy="58" rx="19" ry="23" fill="#f8cbb2"/>
+                      <path d="M88 48 L91 23 C98 18 122 18 129 23 L132 48 Z" fill="#121317"/>
+                    </svg>
+                  </div>
+
+                  <div class="solo-info">
+                    <span class="profile-role">Mempelai Pria</span>
+                    <h2 class="profile-name" data-bind="groomFullName">Muhammad Akmal bin Adnan</h2>
+                    <p class="profile-lineage">
+                      <span data-bind="groomChildOrder">Putra</span> dari<br />
+                      <strong data-bind="groomParents">Bapak Adnan &amp; Ibu Ratna Sarie</strong>
+                    </p>
+                    <p class="profile-quote">&ldquo;Semoga Allah meneguhkan langkah dalam memimpin rumah tangga yang sakinah.&rdquo;</p>
+                    <button type="button" class="btn btn-gold" data-go-step="2">
+                      <span>Lanjut ke Mempelai Wanita</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+                </article>
+              </div>
+
+              <!-- TAHAP 2B: ZOOM KE AKHWAT -->
+              <div class="mempelai-stage-panel stage-akhwat">
+                <article class="solo-spotlight-card">
+                  <div class="arch-portrait-frame arch-float tilt-card">
+                    <svg class="arch-crown" viewBox="0 0 120 32" fill="none" aria-hidden="true">
+                      <path d="M10 28 C35 28 48 10 60 4 C72 10 85 28 110 28" stroke="#d4af37" stroke-width="1.1"/>
+                      <circle cx="60" cy="15" r="3" fill="#e5c678"/>
+                    </svg>
+                    <img src="akhwat.png" alt="Mempelai Akhwat" class="character-img" data-fallback-id="svgFallbackAkhwatSolo" />
+                    <svg id="svgFallbackAkhwatSolo" class="character-svg-fallback" viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M84 148 L136 148 L164 306 L56 306 Z" fill="#f7f8fb"/>
+                      <path d="M110 28 C88 28 77 44 74 68 C67 104 56 146 53 188 C71 200 91 206 110 206 C129 206 149 200 167 188 C164 146 153 104 146 68 C143 44 132 28 110 28 Z" fill="#ffffff"/>
+                      <ellipse cx="110" cy="59" rx="14.5" ry="17" fill="#f8cbb2"/>
+                      <path d="M94 60 C102 58 118 58 126 60 L129 88 C121 95 115 97 110 97 C105 97 99 95 91 88 Z" fill="#ffffff"/>
+                    </svg>
+                  </div>
+
+                  <div class="solo-info">
+                    <span class="profile-role">Mempelai Wanita</span>
+                    <h2 class="profile-name" data-bind="brideFullName">Fatimatuzzahro' binti Moch. Masykur</h2>
+                    <p class="profile-lineage">
+                      <span data-bind="brideChildOrder">Putri Ketiga</span> dari<br />
+                      <strong data-bind="brideParents">Bapak Moch. Masykur &amp; Ibu Siti Rohimah</strong>
+                    </p>
+                    <p class="profile-quote">&ldquo;Semoga Allah melimpahkan kelembutan, ketenangan, dan keberkahan dalam setiap langkah.&rdquo;</p>
+                    <button type="button" class="btn btn-gold" data-go-step="3">
+                      <span>Lihat Keduanya Bersama</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+                </article>
+              </div>
+
+              <!-- TAHAP 2C: KEDUA MEMPELAI BERBARENGAN DI RUANGAN PELAMINAN -->
+              <div class="mempelai-stage-panel stage-together">
+                <div class="together-showcase">
+                  <div class="together-heading">
+                    <h2 class="together-title" data-bind="coupleShort">Muhammad Akmal &amp; Fatimatuzzahro'</h2>
+                    <span class="together-sub" data-bind="eventDateShort">Ahad, 21 Juli 2024</span>
+                  </div>
+
+                  <div class="together-pair">
+                    <div class="together-member together-member--left">
+                      <div class="arch-portrait-frame arch-portrait-frame--room arch-float tilt-card">
+                        <svg class="arch-crown" viewBox="0 0 120 32" fill="none" aria-hidden="true">
+                          <path d="M10 28 C35 28 48 10 60 4 C72 10 85 28 110 28" stroke="#d4af37" stroke-width="1.1"/>
+                        </svg>
+                        <img src="ikhwan.png" alt="Mempelai Ikhwan" class="character-img" data-fallback-id="svgFallbackIkhwanRoom" />
+                        <svg id="svgFallbackIkhwanRoom" class="character-svg-fallback" viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M74 96 L146 96 L154 320 L66 320 Z" fill="#f6f7fa"/>
+                          <path d="M93 92 L58 104 L36 184 L64 268 L95 268 L101 182 Z" fill="#1b1d22"/>
+                          <path d="M127 92 L162 104 L178 212 L155 268 L125 268 L119 182 Z" fill="#1b1d22"/>
+                          <ellipse cx="110" cy="58" rx="19" ry="23" fill="#f8cbb2"/>
+                          <path d="M88 48 L91 23 C98 18 122 18 129 23 L132 48 Z" fill="#121317"/>
+                        </svg>
+                      </div>
+                      <span class="together-caption" data-bind="groomShortName">Muhammad Akmal</span>
+                    </div>
+
+                    <div class="together-amp-badge" aria-hidden="true">&amp;</div>
+
+                    <div class="together-member together-member--right">
+                      <div class="arch-portrait-frame arch-portrait-frame--room arch-float arch-float--delay tilt-card">
+                        <svg class="arch-crown" viewBox="0 0 120 32" fill="none" aria-hidden="true">
+                          <path d="M10 28 C35 28 48 10 60 4 C72 10 85 28 110 28" stroke="#d4af37" stroke-width="1.1"/>
+                        </svg>
+                        <img src="akhwat.png" alt="Mempelai Akhwat" class="character-img" data-fallback-id="svgFallbackAkhwatRoom" />
+                        <svg id="svgFallbackAkhwatRoom" class="character-svg-fallback" viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M84 148 L136 148 L164 306 L56 306 Z" fill="#f7f8fb"/>
+                          <path d="M110 28 C88 28 77 44 74 68 C67 104 56 146 53 188 C71 200 91 206 110 206 C129 206 149 200 167 188 C164 146 153 104 146 68 C143 44 132 28 110 28 Z" fill="#ffffff"/>
+                          <ellipse cx="110" cy="59" rx="14.5" ry="17" fill="#f8cbb2"/>
+                          <path d="M94 60 C102 58 118 58 126 60 L129 88 C121 95 115 97 110 97 C105 97 99 95 91 88 Z" fill="#ffffff"/>
+                        </svg>
+                      </div>
+                      <span class="together-caption" data-bind="brideShortName">Fatimatuzzahro'</span>
+                    </div>
+                  </div>
+
+                  <p class="together-banner-card">
+                    &ldquo;Maha Suci Allah yang telah mempertemukan dan mempersatukan dua hati dalam ikatan suci pernikahan.&rdquo;
+                  </p>
+
+                  <div class="page-next-cta">
+                    <button type="button" class="btn btn-gold" data-go-step="4">
+                      <span>Lanjut ke Waktu &amp; Tempat Acara</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 3 (STEP 4): COUNTDOWN & DETAIL ACARA -->
+        <section id="page-acara" class="page-slide" aria-label="Waktu dan Tempat Acara">
+          <div class="page-inner">
+            <div class="section-header anim-stagger">
+              <span class="section-kicker">Menuju Hari Bahagia</span>
+              <h2 class="section-title">Waktu &amp; Tempat Acara</h2>
+              <svg class="section-ornament" viewBox="0 0 180 20" fill="none" aria-hidden="true">
+                <path d="M4 10H72M108 10H176" stroke="#d4af37" stroke-opacity="0.55" stroke-width="1"/>
+                <path d="M90 2L98 10L90 18L82 10Z" stroke="#e5c678" stroke-width="1.2"/>
+                <circle cx="90" cy="10" r="2.2" fill="#d4af37"/>
+              </svg>
+            </div>
+
+            <div class="countdown-grid anim-stagger" aria-label="Hitung mundur menuju acara">
+              <div class="countdown-item"><div id="cdDays" class="countdown-num">00</div><div class="countdown-label">Hari</div></div>
+              <div class="countdown-item"><div id="cdHours" class="countdown-num">00</div><div class="countdown-label">Jam</div></div>
+              <div class="countdown-item"><div id="cdMinutes" class="countdown-num">00</div><div class="countdown-label">Menit</div></div>
+              <div class="countdown-item"><div id="cdSeconds" class="countdown-num">00</div><div class="countdown-label">Detik</div></div>
+            </div>
+            <div style="text-align:center;">
+              <span id="countdownStatus" class="countdown-status-badge">Alhamdulillah, Acara Pernikahan Telah Dilaksanakan</span>
+            </div>
+
+            <div class="events-grid anim-stagger">
+              <article class="luxury-card event-card tilt-card">
+                <div class="event-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="13" r="5"/><circle cx="15" cy="13" r="5"/><path d="M12 5l1.5-2h-3L12 5z"/></svg>
+                </div>
+                <h3 class="event-title">Akad Nikah</h3>
+                <ul class="event-meta">
+                  <li class="event-date-strong" data-bind="akadDate">Ahad, 21 Juli 2024</li>
+                  <li data-bind="akadTime">08.30 WIB &ndash; Selesai</li>
+                  <li class="event-venue-name" data-bind="akadVenue">Masjid Riyadhus Shalihin Bekasi</li>
+                  <li data-bind="akadAddress">Bekasi, Jawa Barat</li>
+                </ul>
+              </article>
+
+              <article class="luxury-card event-card tilt-card">
+                <div class="event-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 20h18M5 20V11a7 7 0 0 1 14 0v9"/><path d="M12 4V2M9 20v-5a3 3 0 0 1 6 0v5"/></svg>
+                </div>
+                <h3 class="event-title">Walimahan</h3>
+                <ul class="event-meta">
+                  <li class="event-date-strong" data-bind="resepsiDate">Ahad, 21 Juli 2024</li>
+                  <li data-bind="resepsiTime">10.00 &ndash; 11.00 WIB</li>
+                  <li class="event-venue-name" data-bind="resepsiVenue">Masjid Riyadhus Shalihin Bekasi</li>
+                  <li data-bind="resepsiAddress">Bekasi, Jawa Barat</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="event-actions anim-stagger">
+              <a id="btnGoogleMaps" class="btn btn-gold" href="https://maps.google.com/?q=Masjid+Istiqlal+Jakarta" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Buka Google Maps</span>
+              </a>
+              <button id="btnSaveCalendar" class="btn btn-outline-gold" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>Simpan ke Kalender</span>
+              </button>
+            </div>
+
+            <div class="adab-note anim-stagger">
+              <strong>Adab Walimah:</strong> Dimohon mengenakan busana muslim/rapi, menjaga waktu shalat,
+              menikmati hidangan sembari duduk, serta mendoakan keberkahan kedua mempelai.
+            </div>
+
+            <div class="page-next-cta anim-stagger">
+              <button type="button" class="btn btn-outline-gold" data-go-step="5">
+                <span>Lanjut ke RSVP &amp; Ucapan Doa</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 4 (STEP 5): RSVP & UCAPAN DOA -->
+        <section id="page-rsvp" class="page-slide" aria-label="RSVP dan Ucapan Doa">
+          <div class="page-inner">
+            <div class="section-header anim-stagger">
+              <span class="section-kicker">Konfirmasi &amp; Doa</span>
+              <h2 class="section-title">RSVP &amp; Ucapan Doa</h2>
+              <svg class="section-ornament" viewBox="0 0 180 20" fill="none" aria-hidden="true">
+                <path d="M4 10H72M108 10H176" stroke="#d4af37" stroke-opacity="0.55" stroke-width="1"/>
+                <path d="M90 2L98 10L90 18L82 10Z" stroke="#e5c678" stroke-width="1.2"/>
+                <circle cx="90" cy="10" r="2.2" fill="#d4af37"/>
+              </svg>
+            </div>
+
+            <div class="rsvp-layout anim-stagger">
+              <div class="luxury-card">
+                <form id="rsvpForm" novalidate>
+                  <div class="form-group">
+                    <label class="form-label" for="rsvpName">Nama Lengkap</label>
+                    <input id="rsvpName" class="form-control" type="text" placeholder="Masukkan nama Anda" required maxlength="60" />
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="rsvpStatus">Kehadiran</label>
+                      <select id="rsvpStatus" class="form-control">
+                        <option value="Hadir">Hadir</option>
+                        <option value="InsyaAllah Hadir">InsyaAllah Hadir</option>
+                        <option value="Berhalangan">Berhalangan</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="rsvpCount">Jumlah Tamu</label>
+                      <select id="rsvpCount" class="form-control">
+                        <option value="1">1 Orang</option>
+                        <option value="2">2 Orang</option>
+                        <option value="3">3 Orang</option>
+                        <option value="4">4 Orang</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="rsvpMessage">Ucapan &amp; Doa</label>
+                    <textarea id="rsvpMessage" class="form-control" placeholder="Tuliskan doa terbaik untuk kedua mempelai..." required maxlength="400"></textarea>
+                  </div>
+                  <button class="btn btn-gold" type="submit" style="width: 100%;">Kirim Konfirmasi &amp; Doa</button>
+                </form>
+              </div>
+
+              <div class="luxury-card">
+                <div class="wishes-stats">
+                  <div class="stat-pill"><strong id="statTotalWishes">0</strong><span>Ucapan</span></div>
+                  <div class="stat-pill"><strong id="statAttending">0</strong><span>Hadir</span></div>
+                  <div class="stat-pill"><strong id="statGuests">0</strong><span>Tamu</span></div>
+                </div>
+                <div id="wishesList" class="wishes-list" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <div class="page-next-cta anim-stagger">
+              <button type="button" class="btn btn-outline-gold" data-go-step="6">
+                <span>Lanjut ke Tanda Kasih</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 5 (STEP 6): TANDA KASIH (AMPLOP DIGITAL) -->
+        <section id="page-hadiah" class="page-slide" aria-label="Tanda Kasih Amplop Digital">
+          <div class="page-inner">
+            <div class="section-header anim-stagger">
+              <span class="section-kicker">Amplop Digital</span>
+              <h2 class="section-title">Tanda Kasih</h2>
+              <svg class="section-ornament" viewBox="0 0 180 20" fill="none" aria-hidden="true">
+                <path d="M4 10H72M108 10H176" stroke="#d4af37" stroke-opacity="0.55" stroke-width="1"/>
+                <path d="M90 2L98 10L90 18L82 10Z" stroke="#e5c678" stroke-width="1.2"/>
+                <circle cx="90" cy="10" r="2.2" fill="#d4af37"/>
+              </svg>
+            </div>
+
+            <p class="gift-intro anim-stagger">
+              Doa restu Bapak/Ibu/Saudara/i merupakan karunia yang sangat berarti bagi kami. Namun apabila
+              memberi merupakan ungkapan tanda kasih, kami menyediakan saluran amplop digital berikut.
+            </p>
+
+            <div id="bankCardsContainer" class="bank-cards-grid anim-stagger"></div>
+
+            <div class="page-next-cta anim-stagger">
+              <button type="button" class="btn btn-outline-gold" data-go-step="7">
+                <span>Lanjut ke Penutup</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN 6 (STEP 7): PENUTUP -->
+        <section id="page-penutup" class="page-slide" aria-label="Penutup">
+          <div class="page-inner">
+            <article class="luxury-card closing-card">
+              <svg class="corner-ornament corner-tl" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 18C10 18 18 10 18 2" stroke="#d4af37" stroke-width="1.2"/></svg>
+              <svg class="corner-ornament corner-tr" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 18C10 18 18 10 18 2" stroke="#d4af37" stroke-width="1.2"/></svg>
+              <svg class="corner-ornament corner-bl" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 18C10 18 18 10 18 2" stroke="#d4af37" stroke-width="1.2"/></svg>
+              <svg class="corner-ornament corner-br" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 18C10 18 18 10 18 2" stroke="#d4af37" stroke-width="1.2"/></svg>
+
+              <p class="dua-arabic anim-stagger" lang="ar">بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+              <p class="dua-meaning anim-stagger">
+                &ldquo;Semoga Allah memberkahimu di waktu bahagia dan memberkahimu di waktu susah,
+                serta mengumpulkan kalian berdua dalam kebaikan.&rdquo; (HR. Abu Dawud)
+              </p>
+              <p class="closing-text anim-stagger">
+                Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir
+                serta memberikan doa restu. <em>Jazakumullahu Khairan Katsiran</em>.
+              </p>
+              <p class="closing-salam anim-stagger">Wassalamu&rsquo;alaikum Warahmatullahi Wabarakatuh</p>
+              <h3 class="closing-signature anim-stagger" data-bind="coupleShort">Muhammad Akmal &amp; Fatimatuzzahro'</h3>
+              <p class="closing-family anim-stagger">Beserta Keluarga Besar Kedua Mempelai</p>
+
+              <div class="page-next-cta">
+                <button type="button" class="btn btn-outline-gold" data-go-step="0">
+                  <span>Kembali ke Halaman Pertama</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Bar Navigasi Potret -->
+      <footer class="app-bottombar">
+        <nav class="deck-nav-bar" aria-label="Navigasi halaman undangan">
+          <button id="btnPrevStep" class="nav-arrow-btn" type="button" aria-label="Halaman sebelumnya" title="Sebelumnya">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+
+          <div class="nav-tabs">
+            <button type="button" class="nav-tab-btn is-active" data-tab-page="page-salam" data-go-step="0">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Salam</span>
+            </button>
+            <button type="button" class="nav-tab-btn" data-tab-page="page-mempelai" data-go-step="1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>Mempelai</span>
+            </button>
+            <button type="button" class="nav-tab-btn" data-tab-page="page-acara" data-go-step="4">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span>Acara</span>
+            </button>
+            <button type="button" class="nav-tab-btn" data-tab-page="page-rsvp" data-go-step="5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Ucapan</span>
+            </button>
+            <button type="button" class="nav-tab-btn" data-tab-page="page-hadiah" data-go-step="6">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M12 7v14M2 12h20"/></svg>
+              <span>Hadiah</span>
+            </button>
+            <button type="button" class="nav-tab-btn" data-tab-page="page-penutup" data-go-step="7">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.4 4.8L20 9l-4 3.9.9 5.6L12 15.8 7.1 18.5 8 12.9 4 9l5.6-1.2z"/></svg>
+              <span>Penutup</span>
+            </button>
+          </div>
+
+          <button id="btnNextStep" class="nav-arrow-btn" type="button" aria-label="Halaman berikutnya" title="Lanjut">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal Simpan ke Kalender -->
+  <div id="calendarModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="calendarModalTitle">
+    <div class="modal-box">
+      <h3 id="calendarModalTitle" class="modal-title">Simpan ke Kalender</h3>
+      <p class="modal-desc">Pilih aplikasi kalender untuk menyimpan jadwal pernikahan Muhammad Akmal &amp; Fatimatuzzahro&rsquo;.</p>
+      <div class="modal-actions">
+        <a id="btnGoogleCal" class="btn btn-gold" href="#" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+        <button id="btnDownloadIcs" class="btn btn-outline-gold" type="button">Download File (.ics) &mdash; Apple / Outlook</button>
+        <button id="btnCloseCalModal" class="btn" type="button" style="color: var(--text-muted);">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Audio Nasyid YouTube Tersembunyi (Resmi YouTube IFrame API) -->
+  <div class="yt-audio-host" aria-hidden="true">
+    <div id="ytNasyidPlayer"></div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =======================================================================
+       JAVASCRIPT: CONFIG, AMPLOP 3D, DECK POTRET, WEB AUDIO BURUNG, DINAMIS
+       ======================================================================= -->
+  <script src="script.js?v=2" defer></script>
+</body>
+</html>
