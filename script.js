@@ -188,8 +188,10 @@ const STORY_STEPS = [
 let currentStep = 0;
 let autoPlayTimer = null;
 let isAutoPlaying = false;
-let isTransitionLocked = false;
-let transitionUnlockTimer = null;
+let isScrollLocked = false;
+let scrollUnlockTimer = null;
+let leaveCleanupTimer = null;
+let animFrameId = null;
 let triggerParticleBurst = () => {};
 
 function stopAutoPlay(silent = false) {
@@ -251,15 +253,13 @@ function goToStep(index, fromAuto = false) {
 
   if (changed) {
     triggerParticleBurst();
-    isTransitionLocked = true;
-    if (transitionUnlockTimer) window.clearTimeout(transitionUnlockTimer);
-    transitionUnlockTimer = window.setTimeout(() => { isTransitionLocked = false; }, 680);
+    isScrollLocked = true;
+    if (scrollUnlockTimer) window.clearTimeout(scrollUnlockTimer);
+    scrollUnlockTimer = window.setTimeout(() => { isScrollLocked = false; }, 520);
   }
 
-  const pv = document.querySelector(".portrait-viewport");
-  if (pv) pv.scrollTop = 0;
-
   const isSamePage = prevStep && prevStep.pageId === nextStep.pageId;
+  let enteringSlide = null;
 
   document.querySelectorAll(".page-slide").forEach((slide) => {
     const isTarget = slide.id === nextStep.pageId;
@@ -267,38 +267,50 @@ function goToStep(index, fromAuto = false) {
 
     if (isTarget) {
       if (!slide.classList.contains("is-active")) {
-        slide.scrollTop = 0;
+        if (slide.scrollTop !== 0) slide.scrollTop = 0;
         slide.classList.add("is-active");
-        if (changed && !isSamePage) {
-          void slide.offsetWidth;
-          slide.classList.add("is-entering");
-        }
+        if (changed && !isSamePage) enteringSlide = slide;
       } else {
         slide.classList.add("is-active");
       }
-    } else {
-      if (slide.classList.contains("is-active")) {
-        slide.classList.remove("is-active");
-        slide.classList.add(dir === "next" ? "is-leaving-next" : "is-leaving-prev");
-      }
+    } else if (slide.classList.contains("is-active")) {
+      slide.classList.remove("is-active");
+      slide.classList.add(dir === "next" ? "is-leaving-next" : "is-leaving-prev");
     }
   });
 
+  if (leaveCleanupTimer) window.clearTimeout(leaveCleanupTimer);
+  leaveCleanupTimer = window.setTimeout(() => {
+    document.querySelectorAll(".page-slide.is-leaving-next, .page-slide.is-leaving-prev").forEach((s) => {
+      s.classList.remove("is-leaving-next", "is-leaving-prev");
+    });
+  }, 540);
+
   const mempelaiPage = document.getElementById("page-mempelai");
+  let activeMempelaiPanel = null;
   if (nextStep.stage && mempelaiPage) {
     mempelaiPage.setAttribute("data-stage", nextStep.stage);
     mempelaiPage.querySelectorAll(".mempelai-stage-panel").forEach((panel) => {
       panel.classList.remove("is-3d-zooming");
     });
-    const activePanel = mempelaiPage.querySelector(`.stage-${nextStep.stage}`);
-    if (activePanel) {
-      void activePanel.offsetWidth;
-      activePanel.classList.add("is-3d-zooming");
-    }
+    activeMempelaiPanel = mempelaiPage.querySelector(`.stage-${nextStep.stage}`);
   }
 
-  // Update arah kamera pelaminan di setiap halaman
-  document.body.setAttribute("data-camera", nextStep.camera);
+  // Jalankan class animasi masuk dalam 1 rAF tanpa memaksa synchronous layout reflow (offsetWidth)
+  // Untuk halaman Mempelai, biarkan 3D dolly-zoom tampil fokus tanpa bentrok dengan slideGlideIn
+  if (enteringSlide || activeMempelaiPanel) {
+    if (animFrameId) window.cancelAnimationFrame(animFrameId);
+    animFrameId = window.requestAnimationFrame(() => {
+      if (enteringSlide && !activeMempelaiPanel) enteringSlide.classList.add("is-entering");
+      if (activeMempelaiPanel) activeMempelaiPanel.classList.add("is-3d-zooming");
+      animFrameId = null;
+    });
+  }
+
+  // Update arah kamera pelaminan hanya jika berubah
+  if (document.body.getAttribute("data-camera") !== nextStep.camera) {
+    document.body.setAttribute("data-camera", nextStep.camera);
+  }
 
   document.querySelectorAll("[data-mempelai-step]").forEach((btn) => {
     btn.classList.toggle("is-current", Number(btn.getAttribute("data-mempelai-step")) === currentStep);
@@ -306,7 +318,7 @@ function goToStep(index, fromAuto = false) {
 
   const fill = document.getElementById("topProgressFill");
   const pill = document.getElementById("topStepPill");
-  if (fill) fill.style.width = `${((currentStep + 1) / STORY_STEPS.length) * 100}%`;
+  if (fill) fill.style.transform = `scaleX(${(currentStep + 1) / STORY_STEPS.length})`;
   if (pill) pill.textContent = `${currentStep + 1}/${STORY_STEPS.length} • ${nextStep.label}`;
 
   document.querySelectorAll(".nav-tab-btn").forEach((tab) => {
@@ -372,7 +384,7 @@ function initDeckNavigation() {
     if (canInnerScroll(e.target, e.deltaY)) return;
 
     e.preventDefault();
-    if (isTransitionLocked) return;
+    if (isScrollLocked) return;
 
     wheelAccum += e.deltaY;
     if (wheelResetTimer) window.clearTimeout(wheelResetTimer);
@@ -399,7 +411,7 @@ function initDeckNavigation() {
   }, { passive: true });
 
   deck.addEventListener("touchend", (e) => {
-    if (e.changedTouches.length !== 1 || isTransitionLocked) return;
+    if (e.changedTouches.length !== 1 || isScrollLocked) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
 
@@ -496,7 +508,11 @@ function initImageFallbacks() {
   document.querySelectorAll(".character-img").forEach((img) => {
     const fallbackId = img.getAttribute("data-fallback-id");
     const fallbackSvg = fallbackId ? document.getElementById(fallbackId) : null;
-    const showImg = () => { img.classList.add("is-loaded"); if (fallbackSvg) fallbackSvg.classList.add("is-hidden"); };
+    const showImg = () => {
+      img.classList.add("is-loaded");
+      if (fallbackSvg) fallbackSvg.classList.add("is-hidden");
+      if (typeof img.decode === "function") img.decode().catch(() => {});
+    };
     const showSvg = () => { img.classList.remove("is-loaded"); if (fallbackSvg) fallbackSvg.classList.remove("is-hidden"); };
     img.addEventListener("load", () => (img.naturalWidth > 0 ? showImg() : showSvg()));
     img.addEventListener("error", showSvg);
@@ -557,11 +573,13 @@ function initCountdown() {
   };
 
   const statusBadge = document.getElementById("countdownStatus");
+  let cdTimer = null;
   const update = () => {
     const diff = targetMs - Date.now();
     if (diff <= 0) {
       elD.textContent = elH.textContent = elM.textContent = elS.textContent = "00";
       if (statusBadge) statusBadge.classList.add("is-shown");
+      if (cdTimer) { window.clearInterval(cdTimer); cdTimer = null; }
       return;
     }
     if (statusBadge) statusBadge.classList.remove("is-shown");
@@ -571,7 +589,9 @@ function initCountdown() {
     updateDigit(elS, Math.floor((diff / 1000) % 60));
   };
   update();
-  window.setInterval(update, 1000);
+  if (targetMs > Date.now()) {
+    cdTimer = window.setInterval(update, 1000);
+  }
 }
 
 function initCalendarModal() {
@@ -720,34 +740,41 @@ function initDynamicMotion() {
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced) return;
 
-  let targetX = 0, targetY = 0, curX = 0, curY = 0;
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    targetX = ((e.clientX / window.innerWidth) - 0.5) * 16;
-    targetY = ((e.clientY / window.innerHeight) - 0.5) * 12;
-  }, { passive: true });
+  const isFinePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const prismFacet = document.querySelector(".prism-facet");
+  let targetX = 0, targetY = 0, curX = 0, curY = 0, parallaxDirty = false;
 
-  document.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    const card = e.target.closest(".tilt-card");
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -5;
-    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 5;
-    card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-  }, { passive: true });
+  // Parallax & tilt hanya untuk desktop mouse (0 beban di layar sentuh HP)
+  if (isFinePointer) {
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      targetX = ((e.clientX / window.innerWidth) - 0.5) * 14;
+      targetY = ((e.clientY / window.innerHeight) - 0.5) * 10;
+      parallaxDirty = true;
+    }, { passive: true });
 
-  document.addEventListener("pointerout", (e) => {
-    const card = e.target.closest(".tilt-card");
-    if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
-  }, { passive: true });
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const card = e.target.closest(".tilt-card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -4.5;
+      const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 4.5;
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+    }, { passive: true });
+
+    document.addEventListener("pointerout", (e) => {
+      const card = e.target.closest(".tilt-card");
+      if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
+    }, { passive: true });
+  }
 
   const canvas = document.getElementById("ambientCanvas");
   const viewport = document.querySelector(".portrait-viewport");
   if (!canvas || !viewport) return;
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
   const resize = () => {
     const r = viewport.getBoundingClientRect();
@@ -757,65 +784,80 @@ function initDynamicMotion() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
-  window.addEventListener("resize", resize);
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  window.addEventListener("resize", resize, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize, { passive: true });
 
-  const particles = Array.from({ length: 28 }, () => ({
-    x: Math.random() * (w || 420),
+  const particles = Array.from({ length: 18 }, () => ({
+    x: Math.random() * (w || 390),
     y: Math.random() * (h || 780),
-    r: 1 + Math.random() * 2,
-    vy: -0.16 - Math.random() * 0.3,
-    vx: (Math.random() - 0.5) * 0.2,
+    r: 1 + Math.random() * 1.9,
+    vy: -0.18 - Math.random() * 0.28,
+    vx: (Math.random() - 0.5) * 0.18,
     phase: Math.random() * Math.PI * 2,
     sparkle: Math.random() > 0.7
   }));
 
   let burstEnergy = 0;
-  triggerParticleBurst = () => { burstEnergy = 1.6; };
+  triggerParticleBurst = () => { burstEnergy = 1.25; };
 
-  const frame = () => {
-    curX += (targetX - curX) * 0.06;
-    curY += (targetY - curY) * 0.06;
-    document.documentElement.style.setProperty("--px", `${curX.toFixed(2)}px`);
-    document.documentElement.style.setProperty("--py", `${curY.toFixed(2)}px`);
+  let lastFrameTime = 0;
+  const frame = (now) => {
+    window.requestAnimationFrame(frame);
+    if (document.hidden) return;
+    // Batasi kanvas debu ke ~30fps ringan agar GPU 100% fokus untuk transisi halaman 60fps
+    if (now - lastFrameTime < 32) return;
+    lastFrameTime = now;
 
-    burstEnergy *= 0.94;
+    // Update prism-facet HANYA saat mouse bergerak di desktop (tidak pernah menyentuh :root!)
+    if (parallaxDirty && prismFacet) {
+      curX += (targetX - curX) * 0.12;
+      curY += (targetY - curY) * 0.12;
+      prismFacet.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+      if (Math.abs(targetX - curX) < 0.08 && Math.abs(targetY - curY) < 0.08) {
+        parallaxDirty = false;
+      }
+    }
+
+    burstEnergy *= 0.9;
     ctx.clearRect(0, 0, w, h);
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      p.phase += 0.025;
-      p.y += p.vy * (1 + burstEnergy * 1.4);
-      p.x += p.vx + Math.sin(p.phase) * 0.16;
+      p.phase += 0.04;
+      p.y += p.vy * (1 + burstEnergy * 1.2);
+      p.x += p.vx + Math.sin(p.phase) * 0.18;
 
-      if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
-      if (p.x < -12) p.x = w + 12;
-      if (p.x > w + 12) p.x = -12;
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
 
-      const alpha = 0.22 + (Math.sin(p.phase) + 1) * 0.24;
+      const alpha = 0.22 + (Math.sin(p.phase) + 1) * 0.22;
       if (p.sparkle) {
-        ctx.save();
-        ctx.translate(p.x, p.y);
+        const s = p.r * 2.1;
+        const inner = s * 0.26;
         ctx.fillStyle = (i % 2 === 0)
-          ? `rgba(248, 228, 168, ${alpha.toFixed(3)})`
-          : `rgba(196, 228, 255, ${(alpha * 0.85).toFixed(3)})`;
-        const s = p.r * 2.2;
+          ? `rgba(248, 228, 168, ${alpha.toFixed(2)})`
+          : `rgba(196, 228, 255, ${(alpha * 0.85).toFixed(2)})`;
         ctx.beginPath();
-        ctx.moveTo(0, -s); ctx.lineTo(s * 0.26, -s * 0.26);
-        ctx.lineTo(s, 0);  ctx.lineTo(s * 0.26, s * 0.26);
-        ctx.lineTo(0, s);  ctx.lineTo(-s * 0.26, s * 0.26);
-        ctx.lineTo(-s, 0); ctx.lineTo(-s * 0.26, -s * 0.26);
-        ctx.closePath(); ctx.fill(); ctx.restore();
+        ctx.moveTo(p.x, p.y - s);
+        ctx.lineTo(p.x + inner, p.y - inner);
+        ctx.lineTo(p.x + s, p.y);
+        ctx.lineTo(p.x + inner, p.y + inner);
+        ctx.lineTo(p.x, p.y + s);
+        ctx.lineTo(p.x - inner, p.y + inner);
+        ctx.lineTo(p.x - s, p.y);
+        ctx.lineTo(p.x - inner, p.y - inner);
+        ctx.closePath();
+        ctx.fill();
       } else {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = (i % 3 === 0)
-          ? `rgba(192, 224, 255, ${(alpha * 0.72).toFixed(3)})`
-          : `rgba(229, 198, 120, ${alpha.toFixed(3)})`;
+          ? `rgba(192, 224, 255, ${(alpha * 0.72).toFixed(2)})`
+          : `rgba(229, 198, 120, ${alpha.toFixed(2)})`;
         ctx.fill();
       }
     }
-    window.requestAnimationFrame(frame);
   };
   window.requestAnimationFrame(frame);
 }
