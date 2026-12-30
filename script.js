@@ -175,14 +175,14 @@ const nasyidAudio = new YoutubeNasyidPlayer(WEDDING_CONFIG.nasyidYoutubeId);
 
 /* PAGE-BY-PAGE CONTROLLER (8 TAHAP POTRET DINAMIS + GULIR OTOMATIS PERLAHAN) */
 const STORY_STEPS = [
-  { pageId: "page-salam",    stage: null,       camera: "salam",    label: "Salam Pembuka",            durationMs: 8500 },
-  { pageId: "page-mempelai", stage: "ikhwan",   camera: "ikhwan",   label: "Mempelai Pria (Ikhwan)",   durationMs: 6800 },
-  { pageId: "page-mempelai", stage: "akhwat",   camera: "akhwat",   label: "Mempelai Wanita (Akhwat)", durationMs: 6800 },
-  { pageId: "page-mempelai", stage: "together", camera: "together", label: "Kedua Mempelai Bersama",   durationMs: 7500 },
-  { pageId: "page-acara",    stage: null,       camera: "other",    label: "Waktu & Tempat Acara",     durationMs: 8500 },
-  { pageId: "page-rsvp",     stage: null,       camera: "other",    label: "RSVP & Ucapan Doa",        durationMs: 8500 },
-  { pageId: "page-hadiah",   stage: null,       camera: "other",    label: "Tanda Kasih",              durationMs: 7500 },
-  { pageId: "page-penutup",  stage: null,       camera: "other",    label: "Penutup",                  durationMs: 0 }
+  { pageId: "page-salam",    stage: null,       camera: "salam",    label: "Salam",    durationMs: 8500 },
+  { pageId: "page-mempelai", stage: "ikhwan",   camera: "ikhwan",   label: "Ikhwan",   durationMs: 6800 },
+  { pageId: "page-mempelai", stage: "akhwat",   camera: "akhwat",   label: "Akhwat",   durationMs: 6800 },
+  { pageId: "page-mempelai", stage: "together", camera: "together", label: "Bersama",  durationMs: 7500 },
+  { pageId: "page-acara",    stage: null,       camera: "other",    label: "Acara",    durationMs: 8500 },
+  { pageId: "page-rsvp",     stage: null,       camera: "other",    label: "RSVP",     durationMs: 8500 },
+  { pageId: "page-hadiah",   stage: null,       camera: "other",    label: "Hadiah",   durationMs: 7500 },
+  { pageId: "page-penutup",  stage: null,       camera: "other",    label: "Penutup",  durationMs: 0 }
 ];
 
 let currentStep = 0;
@@ -270,7 +270,7 @@ function goToStep(index, fromAuto = false) {
   const fill = document.getElementById("topProgressFill");
   const pill = document.getElementById("topStepPill");
   if (fill) fill.style.width = `${((currentStep + 1) / STORY_STEPS.length) * 100}%`;
-  if (pill) pill.textContent = `${currentStep + 1} / ${STORY_STEPS.length} • ${nextStep.label}`;
+  if (pill) pill.textContent = `${currentStep + 1}/${STORY_STEPS.length} • ${nextStep.label}`;
 
   document.querySelectorAll(".nav-tab-btn").forEach((tab) => {
     tab.classList.toggle("is-active", tab.getAttribute("data-tab-page") === nextStep.pageId);
@@ -316,6 +316,11 @@ function initDeckNavigation() {
     const dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       goToStep(dx < 0 ? currentStep + 1 : currentStep - 1);
+    } else if (Math.abs(dy) > 35 && isAutoPlaying) {
+      const activeSlide = deck.querySelector(".page-slide.is-active");
+      if (activeSlide && activeSlide.scrollHeight > activeSlide.clientHeight + 8) {
+        stopAutoPlay(true);
+      }
     }
   }, { passive: true });
 
@@ -649,6 +654,7 @@ function initDynamicMotion() {
   };
   resize();
   window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
 
   const particles = Array.from({ length: 28 }, () => ({
     x: Math.random() * (w || 420),
@@ -706,7 +712,26 @@ function initDynamicMotion() {
   window.requestAnimationFrame(frame);
 }
 
+/* SINKRONISASI TINGGI VIEWPORT HP DINAMIS (ANDROID/IOS/WHATSAPP WEBVIEW) */
+function initDynamicViewport() {
+  const syncViewportHeight = () => {
+    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (h > 0) {
+      document.documentElement.style.setProperty("--app-height", `${Math.round(h)}px`);
+    }
+  };
+  syncViewportHeight();
+  window.addEventListener("resize", syncViewportHeight, { passive: true });
+  window.addEventListener("orientationchange", () => {
+    window.setTimeout(syncViewportHeight, 120);
+  }, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewportHeight, { passive: true });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  initDynamicViewport();
   bindConfigData();
   initGuestFromUrl();
   initImageFallbacks();
