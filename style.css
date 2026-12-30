@@ -29,10 +29,22 @@
   --font-arabic: 'Amiri', 'Traditional Arabic', serif;
 
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
-  --radius-lg: 20px;
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-lg: 22px;
   --radius-md: 14px;
   --radius-pill: 999px;
   --portrait-max: 460px;
+
+  /* Glass Prism (Glassmorphism + Prismatic Crystal Refraction) Tokens */
+  --glass-bg: linear-gradient(155deg, rgba(16, 36, 70, 0.54) 0%, rgba(8, 20, 42, 0.68) 54%, rgba(5, 13, 28, 0.78) 100%);
+  --glass-bg-deep: linear-gradient(155deg, rgba(12, 28, 56, 0.66) 0%, rgba(6, 16, 34, 0.8) 100%);
+  --glass-prism-sheen: linear-gradient(125deg, rgba(255, 250, 232, 0.16) 0%, rgba(176, 218, 255, 0.08) 24%, rgba(255, 255, 255, 0) 48%, rgba(236, 198, 108, 0.1) 76%, rgba(196, 224, 255, 0.06) 100%);
+  --glass-border: rgba(236, 212, 152, 0.44);
+  --glass-bevel:
+    inset 0 1px 0 rgba(255, 252, 240, 0.34),
+    inset 0 -1px 0 rgba(212, 175, 55, 0.16),
+    inset 1px 0 0 rgba(206, 232, 255, 0.14),
+    inset -1px 0 0 rgba(212, 175, 55, 0.12);
 }
 
 *, *::before, *::after {
@@ -126,14 +138,68 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   100% { transform: scale(1.055); }
 }
 
-/* Grading warna Dark Navy & Champagne Gold agar foto pelaminan menyatu mewah & teks tetap tajam */
+/* Grading warna Dark Navy & Champagne Gold agar foto pelaminan berkilau elegan di balik Glass Prism */
 .pelaminan-tint {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 62% at 50% 45%, rgba(7, 17, 36, 0.42) 0%, rgba(5, 13, 29, 0.72) 100%),
-    linear-gradient(180deg, rgba(5, 12, 26, 0.62) 0%, rgba(7, 17, 36, 0.34) 30%, rgba(7, 17, 36, 0.38) 72%, rgba(4, 10, 22, 0.78) 100%);
+    radial-gradient(ellipse 84% 66% at 50% 45%, rgba(7, 17, 36, 0.34) 0%, rgba(5, 13, 29, 0.66) 100%),
+    linear-gradient(180deg, rgba(5, 12, 26, 0.56) 0%, rgba(7, 17, 36, 0.26) 30%, rgba(7, 17, 36, 0.32) 72%, rgba(4, 10, 22, 0.74) 100%);
   transition: opacity 1s var(--ease-cinematic), background 1s ease;
+}
+
+/* Lapisan Bias Cahaya Glass Prism Dinamis di Belakang Kartu Kaca */
+.prism-refraction-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: clip;
+}
+
+.prism-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(44px);
+  opacity: 0.42;
+  will-change: transform;
+  transition: transform 1.4s var(--ease-glide), opacity 1s ease;
+}
+
+.prism-orb--gold {
+  width: 240px;
+  height: 240px;
+  top: 8%;
+  left: -18%;
+  background: radial-gradient(circle, rgba(244, 214, 132, 0.46) 0%, rgba(212, 175, 55, 0.14) 50%, transparent 74%);
+  animation: prismDriftA 14s ease-in-out infinite alternate;
+}
+
+.prism-orb--crystal {
+  width: 260px;
+  height: 260px;
+  bottom: 10%;
+  right: -20%;
+  background: radial-gradient(circle, rgba(164, 212, 255, 0.34) 0%, rgba(196, 178, 255, 0.14) 48%, transparent 74%);
+  animation: prismDriftB 17s ease-in-out infinite alternate;
+}
+
+.prism-facet {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(118deg, transparent 34%, rgba(255, 248, 226, 0.055) 47%, rgba(182, 222, 255, 0.045) 52%, transparent 65%);
+  transform: translate3d(calc(var(--px, 0px) * 0.6), calc(var(--py, 0px) * 0.4), 0);
+  transition: transform 0.9s var(--ease-cinematic);
+}
+
+@keyframes prismDriftA {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(28px, 34px, 0) scale(1.12); }
+}
+
+@keyframes prismDriftB {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-26px, -30px, 0) scale(1.14); }
 }
 
 /* Bingkai garis lengkung emas tipis menyatukan foto taman pelaminan dengan tema Islami */
@@ -406,11 +472,14 @@ body[data-camera="other"] .pelaminan-stage-bg {
 .guest-box {
   width: 100%;
   max-width: 286px;
-  background: rgba(7, 17, 36, 0.88);
-  border: 1px solid rgba(229, 196, 112, 0.36);
-  border-radius: 14px;
+  background: var(--glass-prism-sheen), var(--glass-bg-deep);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
   padding: clamp(8px, 1.5dvh, 11px) 14px;
   margin-bottom: clamp(12px, 2.4dvh, 22px);
+  box-shadow: var(--glass-bevel), 0 14px 32px rgba(2, 6, 16, 0.42);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
 }
 
 .guest-label { font-size: clamp(0.64rem, 2.3vw, 0.7rem); color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 2px; }
@@ -460,18 +529,25 @@ body.invitation-ready .app-shell {
   transform: scale(1);
 }
 
-/* Top Bar */
+/* Top Bar Glass Prism */
 .app-topbar {
   position: relative;
   z-index: 20;
   padding-top: env(safe-area-inset-top, 0px);
-  background: linear-gradient(180deg, rgba(4, 10, 23, 0.88) 0%, rgba(4, 10, 23, 0.36) 100%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(6, 14, 30, 0.78) 0%, rgba(6, 14, 30, 0.32) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 248, 224, 0.08);
 }
 
-.top-progress-track { width: 100%; height: 3px; background: rgba(212, 175, 55, 0.14); }
-.top-progress-fill { height: 100%; width: 12.5%; background: linear-gradient(90deg, var(--gold-500), var(--gold-100)); transition: width 0.55s var(--ease-cinematic); }
+.top-progress-track { width: 100%; height: 3px; background: rgba(212, 175, 55, 0.14); overflow: hidden; }
+.top-progress-fill {
+  height: 100%;
+  width: 12.5%;
+  background: linear-gradient(90deg, var(--gold-500), #f6e2a5, #d6ecff, var(--gold-200));
+  box-shadow: 0 0 10px rgba(235, 206, 128, 0.45);
+  transition: width 0.72s var(--ease-glide);
+}
 
 .topbar-inner {
   display: grid;
@@ -543,7 +619,7 @@ body.invitation-ready .app-shell {
 .audio-fab.is-muted .sound-bars { display: none; }
 .audio-fab.is-muted .icon-muted { display: block; }
 
-/* Deck Halaman Potret (Area Tengah Bebas Tumpang Tindih & Smooth Scroll Touch) */
+/* Deck Halaman Potret (Transisi Scroll Vertikal Halus Berarah & Glass Dissolve) */
 .pages-deck {
   position: relative;
   min-height: 0;
@@ -563,22 +639,58 @@ body.invitation-ready .app-shell {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: scale(0.95) translateY(14px);
-  transition: opacity 0.24s ease, transform 0.3s ease, visibility 0.24s ease;
+  will-change: transform, opacity;
+  transform: translate3d(0, 28px, 0) scale(0.975);
+  transition:
+    opacity 0.56s var(--ease-glide),
+    transform 0.72s var(--ease-glide),
+    visibility 0s linear 0.58s;
 }
 
 .page-slide::-webkit-scrollbar { width: 3px; }
 .page-slide::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.32); border-radius: 99px; }
 
+.page-slide.is-leaving-next {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -34px, 0) scale(0.965);
+}
+
+.page-slide.is-leaving-prev {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 34px, 0) scale(0.965);
+}
+
 .page-slide.is-active {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: scale(1) translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
-    opacity 0.55s var(--ease-cinematic) 0.1s,
-    transform 0.65s var(--ease-cinematic) 0.06s,
+    opacity 0.65s var(--ease-glide) 0.06s,
+    transform 0.85s var(--ease-glide) 0.04s,
     visibility 0s linear 0s;
+}
+
+.pages-deck[data-dir="next"] .page-slide.is-active.is-entering {
+  animation: slideGlideInNext 0.85s var(--ease-glide) both;
+}
+
+.pages-deck[data-dir="prev"] .page-slide.is-active.is-entering {
+  animation: slideGlideInPrev 0.85s var(--ease-glide) both;
+}
+
+@keyframes slideGlideInNext {
+  0%   { opacity: 0; transform: translate3d(0, 42px, 0) scale(0.965); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes slideGlideInPrev {
+  0%   { opacity: 0; transform: translate3d(0, -42px, 0) scale(0.965); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .page-inner {
@@ -608,9 +720,11 @@ body.invitation-ready .app-shell {
   max-width: 100%;
   padding: 3px 4px;
   border-radius: var(--radius-pill);
-  background: rgba(7, 17, 36, 0.92);
-  border: 1px solid var(--gold-line-strong);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: var(--glass-prism-sheen), var(--glass-bg-deep);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-bevel), 0 10px 28px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
 }
 
 .nav-arrow-btn {
@@ -683,16 +797,19 @@ body.invitation-ready .app-shell {
 }
 .section-ornament { width: clamp(104px, 32vw, 132px); height: 11px; margin: 5px auto 0; opacity: 0.88; }
 
-/* Kartu Glassmorphic Navy-Gold agar hiasan pelaminan asli di belakang tetap terasa menyatu */
+/* Kartu Glass Prism (Kristal Buram + Bevel Specular + Sapuan Cahaya Prisma Halus) */
 .luxury-card {
   position: relative;
-  background: linear-gradient(165deg, rgba(11, 24, 48, 0.78) 0%, rgba(6, 15, 32, 0.86) 100%);
-  border: 1px solid var(--gold-line-strong);
+  background: var(--glass-prism-sheen), var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   padding: clamp(12px, 2.2dvh, 20px) clamp(12px, 3.6vw, 18px);
-  box-shadow: 0 18px 42px rgba(2, 6, 16, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    var(--glass-bevel),
+    0 20px 48px rgba(2, 6, 16, 0.56),
+    0 2px 18px rgba(178, 214, 255, 0.06);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
   overflow: hidden;
 }
 
@@ -701,8 +818,35 @@ body.invitation-ready .app-shell {
   position: absolute;
   inset: 6px;
   border-radius: calc(var(--radius-lg) - 5px);
-  border: 1px solid rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(255, 246, 218, 0.16);
   pointer-events: none;
+}
+
+.luxury-card::after,
+.solo-spotlight-card::after,
+.bank-card::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -130%;
+  width: 70%;
+  height: 140%;
+  background: linear-gradient(112deg, transparent 15%, rgba(255, 250, 232, 0.12) 44%, rgba(186, 224, 255, 0.14) 52%, rgba(242, 204, 114, 0.1) 60%, transparent 85%);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.page-slide.is-active .luxury-card::after,
+.page-slide.is-active .solo-spotlight-card::after,
+.page-slide.is-active .bank-card::after {
+  animation: prismLightSweep 1.65s var(--ease-glide) 0.18s 1 both;
+}
+
+@keyframes prismLightSweep {
+  0%   { left: -120%; opacity: 0; }
+  22%  { opacity: 1; }
+  100% { left: 155%; opacity: 0; }
 }
 
 .corner-ornament { position: absolute; width: 22px; height: 22px; pointer-events: none; opacity: 0.65; }
@@ -873,19 +1017,22 @@ body.invitation-ready .app-shell {
 #page-mempelai.is-active[data-stage="together"] .stage-akhwat { transform: scale(0.86) translateX(34px); }
 #page-mempelai.is-active[data-stage="together"] .stage-together { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1); }
 
-/* Koreografi Solo Potret */
+/* Koreografi Solo Potret Glass Prism */
 .solo-spotlight-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: clamp(8px, 1.4dvh, 12px);
   padding: clamp(12px, 2dvh, 18px) clamp(12px, 3.6vw, 16px);
-  background: linear-gradient(165deg, rgba(10, 22, 44, 0.78) 0%, rgba(5, 13, 29, 0.88) 100%);
-  border: 1px solid var(--gold-line-strong);
-  border-radius: 22px;
-  box-shadow: 0 20px 50px rgba(2, 6, 16, 0.68);
-  backdrop-filter: blur(8px);
+  background: var(--glass-prism-sheen), var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-bevel), 0 22px 54px rgba(2, 6, 16, 0.64), 0 2px 20px rgba(178, 214, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
 }
 
 .solo-info { width: 100%; }
@@ -1027,9 +1174,11 @@ body.invitation-ready .app-shell {
   display: inline-block;
   padding: clamp(7px, 1.3dvh, 9px) clamp(11px, 3vw, 14px);
   border-radius: var(--radius-md);
-  background: rgba(6, 14, 30, 0.82);
-  border: 1px solid rgba(212, 175, 55, 0.36);
-  backdrop-filter: blur(8px);
+  background: var(--glass-prism-sheen), var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-bevel), 0 12px 28px rgba(2, 6, 16, 0.5);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(0.7rem, 2.6vw, 0.77rem);
@@ -1041,7 +1190,16 @@ body.invitation-ready .app-shell {
    8. HALAMAN 3, 4, 5, 6: ACARA, RSVP, HADIAH, PENUTUP (POTRET DINAMIS)
    ========================================================================= */
 .countdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: clamp(8px, 1.5dvh, 12px); }
-.countdown-item { background: rgba(8, 19, 38, 0.84); border: 1px solid var(--gold-line-strong); border-radius: 12px; padding: clamp(6px, 1.2dvh, 9px) 4px; text-align: center; backdrop-filter: blur(6px); }
+.countdown-item {
+  background: var(--glass-prism-sheen), var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: clamp(6px, 1.2dvh, 9px) 4px;
+  text-align: center;
+  box-shadow: var(--glass-bevel), 0 10px 24px rgba(2, 6, 16, 0.42);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+}
 .countdown-num { font-family: var(--font-display); font-size: clamp(1.06rem, 4.2vw, 1.32rem); font-weight: 600; color: var(--gold-200); line-height: 1.15; }
 .countdown-num.is-tick { animation: digitTick 0.38s var(--ease-cinematic); }
 @keyframes digitTick { 0% { transform: translateY(-4px) scale(1.07); opacity: 0.65; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
@@ -1089,13 +1247,17 @@ textarea.form-control { min-height: 52px; resize: vertical; }
 .bank-cards-grid { display: grid; grid-template-columns: 1fr; gap: clamp(8px, 1.5dvh, 12px); }
 .bank-card {
   position: relative;
-  border-radius: 16px;
+  overflow: hidden;
+  border-radius: 18px;
   padding: clamp(12px, 2dvh, 18px) clamp(13px, 3.6vw, 16px);
   background:
-    radial-gradient(circle at 90% 10%, rgba(212, 175, 55, 0.2), transparent 55%),
-    linear-gradient(135deg, rgba(13, 29, 59, 0.92) 0%, rgba(7, 18, 37, 0.94) 55%, rgba(18, 38, 74, 0.92) 100%);
-  border: 1px solid var(--gold-line-strong);
-  box-shadow: 0 14px 32px rgba(2, 6, 16, 0.55);
+    var(--glass-prism-sheen),
+    radial-gradient(circle at 90% 10%, rgba(212, 175, 55, 0.22), transparent 55%),
+    linear-gradient(135deg, rgba(16, 36, 72, 0.72) 0%, rgba(8, 20, 42, 0.82) 55%, rgba(20, 42, 82, 0.74) 100%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-bevel), 0 16px 36px rgba(2, 6, 16, 0.55);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
   text-align: left;
 }
 .bank-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: clamp(6px, 1.2dvh, 10px); }

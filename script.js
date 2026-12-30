@@ -188,6 +188,8 @@ const STORY_STEPS = [
 let currentStep = 0;
 let autoPlayTimer = null;
 let isAutoPlaying = false;
+let isTransitionLocked = false;
+let transitionUnlockTimer = null;
 let triggerParticleBurst = () => {};
 
 function stopAutoPlay(silent = false) {
@@ -239,21 +241,46 @@ function goToStep(index, fromAuto = false) {
   if (!fromAuto && isAutoPlaying) stopAutoPlay(true);
   const clamped = Math.max(0, Math.min(STORY_STEPS.length - 1, index));
   const changed = clamped !== currentStep;
+  const prevStep = STORY_STEPS[currentStep];
   const nextStep = STORY_STEPS[clamped];
+  const dir = clamped >= currentStep ? "next" : "prev";
   currentStep = clamped;
 
-  if (changed) triggerParticleBurst();
+  const deck = document.getElementById("pagesDeck");
+  if (deck) deck.setAttribute("data-dir", dir);
+
+  if (changed) {
+    triggerParticleBurst();
+    isTransitionLocked = true;
+    if (transitionUnlockTimer) window.clearTimeout(transitionUnlockTimer);
+    transitionUnlockTimer = window.setTimeout(() => { isTransitionLocked = false; }, 680);
+  }
 
   const pv = document.querySelector(".portrait-viewport");
   if (pv) pv.scrollTop = 0;
 
+  const isSamePage = prevStep && prevStep.pageId === nextStep.pageId;
+
   document.querySelectorAll(".page-slide").forEach((slide) => {
     const isTarget = slide.id === nextStep.pageId;
+    slide.classList.remove("is-leaving-next", "is-leaving-prev", "is-entering");
+
     if (isTarget) {
-      if (!slide.classList.contains("is-active")) slide.scrollTop = 0;
-      slide.classList.add("is-active");
+      if (!slide.classList.contains("is-active")) {
+        slide.scrollTop = 0;
+        slide.classList.add("is-active");
+        if (changed && !isSamePage) {
+          void slide.offsetWidth;
+          slide.classList.add("is-entering");
+        }
+      } else {
+        slide.classList.add("is-active");
+      }
     } else {
-      slide.classList.remove("is-active");
+      if (slide.classList.contains("is-active")) {
+        slide.classList.remove("is-active");
+        slide.classList.add(dir === "next" ? "is-leaving-next" : "is-leaving-prev");
+      }
     }
   });
 
@@ -299,27 +326,94 @@ function initDeckNavigation() {
     if (!document.body.classList.contains("invitation-ready")) return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (e.key === "ArrowRight") goToStep(currentStep + 1);
-    if (e.key === "ArrowLeft") goToStep(currentStep - 1);
+    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
+      e.preventDefault();
+      goToStep(currentStep + 1);
+    }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+      e.preventDefault();
+      goToStep(currentStep - 1);
+    }
   });
 
-  let touchStartX = 0, touchStartY = 0;
   const deck = document.getElementById("pagesDeck");
+
+  // Helper cek apakah elemen scroll internal masih bisa digulir sebelum pindah halaman
+  const canInnerScroll = (target, deltaY) => {
+    const wishesList = target && target.closest ? target.closest(".wishes-list") : null;
+    if (wishesList && wishesList.scrollHeight > wishesList.clientHeight + 4) {
+      if (deltaY > 0 && wishesList.scrollTop + wishesList.clientHeight < wishesList.scrollHeight - 4) return true;
+      if (deltaY < 0 && wishesList.scrollTop > 4) return true;
+    }
+    const activeSlide = deck.querySelector(".page-slide.is-active");
+    if (activeSlide && activeSlide.scrollHeight > activeSlide.clientHeight + 6) {
+      if (deltaY > 0 && activeSlide.scrollTop + activeSlide.clientHeight < activeSlide.scrollHeight - 6) return true;
+      if (deltaY < 0 && activeSlide.scrollTop > 6) return true;
+    }
+    return false;
+  };
+
+  // Navigasi halus via Mouse Wheel / Trackpad Scroll
+  let wheelAccum = 0;
+  let wheelResetTimer = null;
+  deck.addEventListener("wheel", (e) => {
+    if (!document.body.classList.contains("invitation-ready")) return;
+    if (Math.abs(e.deltaY) < 4) return;
+    if (canInnerScroll(e.target, e.deltaY)) return;
+
+    e.preventDefault();
+    if (isTransitionLocked) return;
+
+    wheelAccum += e.deltaY;
+    if (wheelResetTimer) window.clearTimeout(wheelResetTimer);
+    wheelResetTimer = window.setTimeout(() => { wheelAccum = 0; }, 180);
+
+    if (wheelAccum >= 28) {
+      wheelAccum = 0;
+      if (currentStep < STORY_STEPS.length - 1) goToStep(currentStep + 1);
+    } else if (wheelAccum <= -28) {
+      wheelAccum = 0;
+      if (currentStep > 0) goToStep(currentStep - 1);
+    }
+  }, { passive: false });
+
+  // Navigasi halus via Geser Vertikal (Scroll ke Atas/Bawah) & Horizontal di HP
+  let touchStartX = 0, touchStartY = 0, touchStartScrollTop = 0, touchTarget = null;
   deck.addEventListener("touchstart", (e) => {
     if (e.touches.length !== 1) return;
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
+    touchTarget = e.target;
+    const activeSlide = deck.querySelector(".page-slide.is-active");
+    touchStartScrollTop = activeSlide ? activeSlide.scrollTop : 0;
   }, { passive: true });
+
   deck.addEventListener("touchend", (e) => {
-    if (e.changedTouches.length !== 1) return;
+    if (e.changedTouches.length !== 1 || isTransitionLocked) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+
+    // Geser horizontal (kiri / kanan)
+    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.35) {
       goToStep(dx < 0 ? currentStep + 1 : currentStep - 1);
-    } else if (Math.abs(dy) > 35 && isAutoPlaying) {
+      return;
+    }
+
+    // Geser vertikal (scroll atas -> halaman selanjutnya, scroll bawah -> halaman sebelumnya)
+    if (Math.abs(dy) > 42 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+      const goingNext = dy < 0;
       const activeSlide = deck.querySelector(".page-slide.is-active");
-      if (activeSlide && activeSlide.scrollHeight > activeSlide.clientHeight + 8) {
-        stopAutoPlay(true);
+      const slideScrolled = activeSlide ? Math.abs(activeSlide.scrollTop - touchStartScrollTop) > 10 : false;
+
+      if (slideScrolled || canInnerScroll(touchTarget, goingNext ? 1 : -1)) {
+        if (isAutoPlaying) stopAutoPlay(true);
+        return;
+      }
+
+      if (goingNext && currentStep < STORY_STEPS.length - 1) {
+        goToStep(currentStep + 1);
+      } else if (!goingNext && currentStep > 0) {
+        goToStep(currentStep - 1);
       }
     }
   }, { passive: true });
@@ -688,12 +782,14 @@ function initDynamicMotion() {
       if (p.x < -12) p.x = w + 12;
       if (p.x > w + 12) p.x = -12;
 
-      const alpha = 0.2 + (Math.sin(p.phase) + 1) * 0.22;
+      const alpha = 0.22 + (Math.sin(p.phase) + 1) * 0.24;
       if (p.sparkle) {
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.fillStyle = `rgba(248, 228, 168, ${alpha.toFixed(3)})`;
-        const s = p.r * 2.1;
+        ctx.fillStyle = (i % 2 === 0)
+          ? `rgba(248, 228, 168, ${alpha.toFixed(3)})`
+          : `rgba(196, 228, 255, ${(alpha * 0.85).toFixed(3)})`;
+        const s = p.r * 2.2;
         ctx.beginPath();
         ctx.moveTo(0, -s); ctx.lineTo(s * 0.26, -s * 0.26);
         ctx.lineTo(s, 0);  ctx.lineTo(s * 0.26, s * 0.26);
@@ -703,7 +799,9 @@ function initDynamicMotion() {
       } else {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(229, 198, 120, ${alpha.toFixed(3)})`;
+        ctx.fillStyle = (i % 3 === 0)
+          ? `rgba(192, 224, 255, ${(alpha * 0.72).toFixed(3)})`
+          : `rgba(229, 198, 120, ${alpha.toFixed(3)})`;
         ctx.fill();
       }
     }

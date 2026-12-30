@@ -36,7 +36,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body data-camera="salam">
 
@@ -52,6 +52,13 @@
     <div class="pelaminan-stage-bg" aria-hidden="true">
       <img src="pelaminan.jpg" alt="" class="pelaminan-photo" />
       <div class="pelaminan-tint"></div>
+    </div>
+
+    <!-- Lapisan Bias Cahaya Glass Prism Dinamis -->
+    <div class="prism-refraction-layer" aria-hidden="true">
+      <span class="prism-orb prism-orb--gold"></span>
+      <span class="prism-orb prism-orb--crystal"></span>
+      <span class="prism-facet"></span>
     </div>
 
     <!-- Kanvas Partikel Debu Emas Dinamis -->
@@ -186,7 +193,7 @@
         </div>
       </header>
 
-      <main id="pagesDeck" class="pages-deck">
+      <main id="pagesDeck" class="pages-deck" data-dir="next">
 
         <!-- HALAMAN 1 (STEP 0): SALAM & AYAT PEMBUKA -->
         <section id="page-salam" class="page-slide is-active" aria-label="Salam dan Ayat Pembuka">
@@ -639,6 +646,6 @@
   <!-- =======================================================================
        JAVASCRIPT: CONFIG, AMPLOP 3D, DECK POTRET, WEB AUDIO BURUNG, DINAMIS
        ======================================================================= -->
-  <script src="script.js?v=4" defer></script>
+  <script src="script.js?v=5" defer></script>
 </body>
 </html>
